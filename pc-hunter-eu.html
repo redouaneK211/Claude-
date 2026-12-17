@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PC Hunter EU — Chasseur de prix composants</title>
+<meta name="claude:search" content="Chasseur de prix pour composants PC gamer en Europe. On choisit un composant (CPU, GPU, RAM, SSD, alim, boitier, ecran) et la page genere en un clic des recherches ciblees sur tous les comparateurs et boutiques europeens, avec prix reperes, assembleur de config, verification de compatibilite et methode de chasse aux bonnes affaires. Ressemble a un PCPartPicker croise avec un meta-moteur de comparateurs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0b0e; --bg2:#0e1014; --surf:#14161c; --surf2:#1a1d25; --surf3:#222630;
+  --line:#272b36; --line2:#343a48;
+  --txt:#e8eaf0; --mut:#8a93a8; --mut2:#5e6779;
+  --acc:#56c5ff; --acc2:#a3e635; --warn:#fbbf24; --bad:#f87171; --good:#4ade80;
+  --r:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:
+    radial-gradient(1100px 520px at 12% -8%, #16202c 0%, transparent 62%),
+    radial-gradient(900px 480px at 92% 0%, #1a1726 0%, transparent 58%),
+    var(--bg);
+  color:var(--txt); font:400 15px/1.55 Inter,system-ui,-apple-system,Segoe UI,sans-serif;
+  min-height:100vh; padding-bottom:70px;
+}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+a{color:inherit}
+
+/* ---------- header ---------- */
+header{padding:30px 0 0}
+.brand{display:flex;align-items:center;gap:13px;flex-wrap:wrap}
+.logo{
+  width:42px;height:42px;border-radius:11px;flex:none;
+  background:linear-gradient(145deg,var(--acc),#3b82f6 55%,#8b5cf6);
+  display:grid;place-items:center;font-size:21px;
+  box-shadow:0 0 0 1px #ffffff14,0 8px 24px -8px #56c5ff70;
+}
+h1{font-size:25px;font-weight:800;letter-spacing:-.6px;line-height:1.1}
+h1 span{color:var(--acc)}
+.tag{font-size:13.5px;color:var(--mut);margin-top:3px}
+.pill{
+  font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;
+  padding:4px 9px;border-radius:99px;background:#56c5ff1c;color:var(--acc);
+  border:1px solid #56c5ff33;white-space:nowrap
+}
+
+/* ---------- tabs ---------- */
+nav{display:flex;gap:4px;margin:22px 0 0;overflow-x:auto;scrollbar-width:none;
+  border-bottom:1px solid var(--line);padding-bottom:0}
+nav::-webkit-scrollbar{display:none}
+nav button{
+  background:none;border:0;color:var(--mut);font:600 14px Inter,sans-serif;
+  padding:11px 15px;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;
+  transition:.15s; border-radius:8px 8px 0 0;
+}
+nav button:hover{color:var(--txt);background:#ffffff08}
+nav button[aria-selected=true]{color:var(--txt);border-bottom-color:var(--acc)}
+nav button .n{font-size:11px;color:var(--mut2);margin-left:5px}
+
+main{padding-top:26px}
+.view{display:none}
+.view.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+/* ---------- generic ---------- */
+.card{background:var(--surf);border:1px solid var(--line);border-radius:var(--r)}
+.sect{margin-bottom:26px}
+h2{font-size:17px;font-weight:700;letter-spacing:-.3px;margin-bottom:4px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+h2 .cnt{font:500 12px/1 'JetBrains Mono',monospace;color:var(--mut2);background:var(--surf2);
+  border:1px solid var(--line);padding:4px 7px;border-radius:6px}
+.sub{font-size:13.5px;color:var(--mut);margin-bottom:14px;max-width:72ch}
+.hr{height:1px;background:var(--line);margin:24px 0}
+
+.btn{
+  display:inline-flex;align-items:center;gap:7px;background:var(--surf2);color:var(--txt);
+  border:1px solid var(--line2);border-radius:9px;padding:9px 14px;font:600 13.5px Inter,sans-serif;
+  cursor:pointer;transition:.15s;text-decoration:none
+}
+.btn:hover{background:var(--surf3);border-color:#4a5162}
+.btn.pri{background:linear-gradient(180deg,#5fc9ff,#3ba9e8);color:#06121c;border-color:#7ad4ff}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.sm{padding:6px 10px;font-size:12.5px;border-radius:8px}
+.btn.gh{background:transparent}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+input,select,textarea{
+  background:var(--bg2);border:1px solid var(--line2);color:var(--txt);border-radius:9px;
+  padding:10px 12px;font:500 14px Inter,sans-serif;width:100%;outline:none;transition:.15s
+}
+input:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 3px #56c5ff22}
+input::placeholder{color:var(--mut2)}
+label{font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;display:block;margin-bottom:6px}
+
+/* ---------- search bar ---------- */
+.searchbox{background:linear-gradient(180deg,var(--surf2),var(--surf));border:1px solid var(--line2);
+  border-radius:16px;padding:18px}
+.srow{display:flex;gap:10px;flex-wrap:wrap}
+.srow .grow{flex:1 1 320px;min-width:0}
+.bigin{font-size:16px;padding:14px 16px}
+
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}
+.chip{
+  background:var(--surf2);border:1px solid var(--line);color:var(--mut);border-radius:99px;
+  padding:6px 12px;font:600 12.5px Inter,sans-serif;cursor:pointer;transition:.15s;white-space:nowrap
+}
+.chip:hover{color:var(--txt);border-color:var(--line2)}
+.chip[aria-pressed=true]{background:#56c5ff1a;border-color:#56c5ff55;color:var(--acc)}
+.chip .e{margin-right:5px;opacity:.85}
+
+/* ---------- catalog ---------- */
+.grid{display:grid;gap:11px}
+.g3{grid-template-columns:repeat(auto-fill,minmax(285px,1fr))}
+.g4{grid-template-columns:repeat(auto-fill,minmax(225px,1fr))}
+.g2{grid-template-columns:repeat(auto-fill,minmax(400px,1fr))}
+
+.part{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:13px;
+  cursor:pointer;transition:.15s;position:relative;text-align:left;width:100%;font-family:inherit;color:inherit}
+.part:hover{border-color:#4a5162;background:var(--surf2);transform:translateY(-1px)}
+.part .nm{font-weight:650;font-size:14px;letter-spacing:-.2px;padding-right:4px}
+.part .meta{font-size:11.5px;color:var(--mut2);margin-top:3px;display:flex;gap:8px;flex-wrap:wrap}
+.part .pr{font:700 15px 'JetBrains Mono',monospace;color:var(--acc2);margin-top:8px}
+.part .pr small{color:var(--mut2);font-weight:500;font-size:10.5px;font-family:Inter,sans-serif}
+.part .nt{font-size:11.5px;color:var(--mut);margin-top:7px;line-height:1.45}
+.badge{position:absolute;top:-7px;right:10px;font:700 9.5px Inter,sans-serif;text-transform:uppercase;
+  letter-spacing:.6px;padding:3px 7px;border-radius:99px;background:var(--acc2);color:#0c1403}
+.badge.b2{background:var(--warn);color:#241700}
+.badge.b3{background:#c084fc;color:#1b0730}
+
+/* ---------- source cards ---------- */
+.src{display:flex;align-items:flex-start;gap:11px;background:var(--surf);border:1px solid var(--line);
+  border-radius:11px;padding:12px 13px;transition:.15s}
+.src:hover{border-color:#404757}
+.src .fl{font-size:19px;line-height:1.2;flex:none;width:26px;text-align:center;margin-top:1px}
+.src .bd{flex:1;min-width:0}
+.src .t{font-weight:650;font-size:14px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.src .d{font:500 11px 'JetBrains Mono',monospace;color:var(--mut2)}
+.src .n{font-size:11.5px;color:var(--mut);margin-top:4px;line-height:1.45}
+.src .ax{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+.star{color:var(--warn);font-size:12px;letter-spacing:-1px}
+
+/* ---------- build table ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{text-align:left;font:600 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.5px;
+  color:var(--mut2);padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:8px 10px;border-bottom:1px solid #1d212a;vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl .cat{font-weight:650;white-space:nowrap;color:var(--mut)}
+.tbl input{padding:7px 9px;font-size:13px;border-radius:7px}
+.tbl .pin{width:92px;text-align:right}
+.tbl .shin{width:130px}
+.scroll{overflow-x:auto}
+.scroll table{min-width:760px}
+
+.kpis{display:grid;gap:11px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:16px}
+.kpi{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:13px 15px}
+.kpi .k{font:600 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.5px;color:var(--mut2)}
+.kpi .v{font:700 24px 'JetBrains Mono',monospace;letter-spacing:-1px;margin-top:4px}
+.kpi .v.ok{color:var(--acc2)} .kpi .v.a{color:var(--acc)}
+.kpi .s{font-size:11.5px;color:var(--mut);margin-top:2px}
+
+.alert{display:flex;gap:10px;padding:11px 13px;border-radius:10px;font-size:13px;line-height:1.5;margin-bottom:9px;
+  border:1px solid}
+.alert .i{flex:none;font-size:15px;line-height:1.3}
+.alert.w{background:#fbbf2410;border-color:#fbbf2440;color:#fde3a7}
+.alert.e{background:#f8717112;border-color:#f8717140;color:#fecaca}
+.alert.g{background:#4ade8010;border-color:#4ade8038;color:#bbf7d0}
+.alert.i2{background:#56c5ff10;border-color:#56c5ff35;color:#c3e8ff}
+
+/* ---------- presets ---------- */
+.preset{background:var(--surf);border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.preset .hd{padding:14px 16px;border-bottom:1px solid var(--line);background:var(--surf2)}
+.preset .hd .pn{font-weight:700;font-size:15.5px;letter-spacing:-.3px}
+.preset .hd .pp{font:700 20px 'JetBrains Mono',monospace;color:var(--acc2);margin-top:3px}
+.preset .hd .pd{font-size:12px;color:var(--mut);margin-top:3px}
+.preset ul{list-style:none;padding:11px 16px}
+.preset li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:13px;border-bottom:1px solid #1b1f27}
+.preset li:last-child{border-bottom:0}
+.preset li .l{color:var(--mut);flex:none;width:76px;font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+.preset li .m{flex:1;min-width:0}
+.preset li .p{font:600 12.5px 'JetBrains Mono',monospace;color:var(--mut);white-space:nowrap}
+.preset .ft{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap}
+
+/* ---------- country ---------- */
+.cty{background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:14px}
+.cty .h{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.cty .h .f{font-size:23px}
+.cty .h .nm{font-weight:700;font-size:14.5px}
+.cty .h .tv{font:600 11px 'JetBrains Mono',monospace;color:var(--mut2);margin-left:auto;
+  background:var(--surf2);border:1px solid var(--line);padding:3px 7px;border-radius:6px}
+.cty .shops{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px}
+.cty .shops a{font:600 11.5px Inter,sans-serif;background:var(--surf2);border:1px solid var(--line);
+  padding:4px 9px;border-radius:7px;text-decoration:none;color:var(--mut);transition:.15s}
+.cty .shops a:hover{color:var(--acc);border-color:#56c5ff44;background:#56c5ff12}
+.cty .nt{font-size:12px;color:var(--mut);line-height:1.5}
+
+/* ---------- method ---------- */
+.step{display:flex;gap:13px;padding:14px 0;border-bottom:1px solid var(--line)}
+.step:last-child{border-bottom:0}
+.step .num{flex:none;width:27px;height:27px;border-radius:8px;background:var(--surf2);border:1px solid var(--line2);
+  display:grid;place-items:center;font:700 12.5px 'JetBrains Mono',monospace;color:var(--acc)}
+.step .sb{flex:1;min-width:0}
+.step h3{font-size:14.5px;font-weight:650;margin-bottom:5px;letter-spacing:-.2px}
+.step p{font-size:13.5px;color:var(--mut);line-height:1.6}
+.step p+p{margin-top:7px}
+.step code{font:600 12px 'JetBrains Mono',monospace;background:var(--surf2);border:1px solid var(--line);
+  padding:2px 6px;border-radius:5px;color:var(--acc2)}
+.step ul{margin:7px 0 0 17px;font-size:13.5px;color:var(--mut);line-height:1.65}
+.step li{margin-bottom:3px}
+.step b{color:var(--txt);font-weight:650}
+
+.ckl{list-style:none}
+.ckl li{display:flex;gap:9px;padding:7px 0;font-size:13.5px;color:var(--mut);line-height:1.5;align-items:flex-start}
+.ckl li::before{content:'';flex:none;width:16px;height:16px;border-radius:5px;border:1px solid var(--line2);margin-top:2px}
+.ckl li b{color:var(--txt);font-weight:650}
+
+footer{color:var(--mut2);font-size:12px;text-align:center;padding:34px 0 10px;line-height:1.7}
+.empty{text-align:center;padding:46px 18px;color:var(--mut2);font-size:14px}
+.empty .big{font-size:36px;margin-bottom:12px;opacity:.5}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(90px);
+  background:var(--surf3);border:1px solid var(--line2);border-radius:10px;padding:11px 18px;
+  font:600 13.5px Inter,sans-serif;z-index:50;transition:.28s cubic-bezier(.2,.9,.3,1);box-shadow:0 12px 34px -8px #000c;pointer-events:none}
+.toast.on{transform:translateX(-50%) translateY(0)}
+@media(max-width:640px){
+  h1{font-size:21px} .wrap{padding:0 13px} .kpi .v{font-size:20px}
+  .srow .grow{flex:1 1 100%}
+}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<div class="wrap">
+
+<header>
+  <div class="brand">
+    <div class="logo">🎯</div>
+    <div style="flex:1;min-width:200px">
+      <h1>PC Hunter <span>EU</span></h1>
+      <div class="tag">Traque le composant le moins cher d'Europe — 90+ comparateurs &amp; boutiques, en un clic</div>
+    </div>
+    <div class="pill">v1 · déc. 2026</div>
+  </div>
+  <nav id="nav" role="tablist">
+    <button role="tab" data-v="hunt" aria-selected="true">🎯 Chasse</button>
+    <button role="tab" data-v="build" aria-selected="false">🧩 Ma config <span class="n" id="navCount"></span></button>
+    <button role="tab" data-v="presets" aria-selected="false">📦 Configs types</button>
+    <button role="tab" data-v="pays" aria-selected="false">🌍 Par pays</button>
+    <button role="tab" data-v="methode" aria-selected="false">🧠 Méthode</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- ==================== VUE : CHASSE ==================== -->
+<section class="view on" id="v-hunt">
+
+  <div class="searchbox sect">
+    <div class="srow">
+      <div class="grow">
+        <label for="q">Que cherches-tu ?</label>
+        <input id="q" class="bigin" placeholder="ex : RTX 5070 Ti, Ryzen 7 7800X3D, 2x16 DDR5 6000 CL30…" autocomplete="off" spellcheck="false">
+      </div>
+      <div style="flex:0 0 180px;min-width:150px">
+        <label for="cc">Livraison vers</label>
+        <select id="cc">
+          <option value="fr">🇫🇷 France</option>
+          <option value="be">🇧🇪 Belgique</option>
+          <option value="ch">🇨🇭 Suisse</option>
+          <option value="de">🇩🇪 Allemagne</option>
+          <option value="lu">🇱🇺 Luxembourg</option>
+          <option value="nl">🇳🇱 Pays-Bas</option>
+          <option value="es">🇪🇸 Espagne</option>
+          <option value="it">🇮🇹 Italie</option>
+          <option value="pt">🇵🇹 Portugal</option>
+          <option value="at">🇦🇹 Autriche</option>
+          <option value="pl">🇵🇱 Pologne</option>
+          <option value="other">🌍 Autre</option>
+        </select>
+      </div>
+      <div style="display:flex;align-items:flex-end;gap:8px">
+        <button class="btn pri" id="go">🔎 Lancer la chasse</button>
+      </div>
+    </div>
+    <div class="chips" id="catChips"></div>
+  </div>
+
+  <div class="sect" id="catalogWrap">
+    <h2>📚 Catalogue &amp; prix repères <span class="cnt" id="catCount"></span></h2>
+    <div class="sub">Clique une pièce pour lancer la recherche sur toute l'Europe. Les prix sont des <b>repères</b> (fourchette TTC observée en zone euro) pour savoir si une offre est bonne — pas des prix en direct. Vérifie toujours sur le comparateur.</div>
+    <div class="grid g3" id="catalog"></div>
+  </div>
+
+  <div class="sect" id="resultsWrap" style="display:none">
+    <h2>🛰️ Sources pour <span style="color:var(--acc)" id="rq"></span> <span class="cnt" id="srcCount"></span></h2>
+    <div class="sub">Chaque carte ouvre une recherche pré-remplie. <b>Commence par les ★★★</b> : ce sont les comparateurs qui agrègent déjà des centaines de marchands. Le bouton <code style="font:600 11px 'JetBrains Mono',monospace;background:var(--surf2);padding:2px 6px;border-radius:5px">G</code> est un filet de sécurité (recherche Google restreinte au site) si la recherche native ne répond pas.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+      <button class="btn sm" id="copyLinks">📋 Copier tous les liens</button>
+      <button class="btn sm" id="addToBuild">➕ Ajouter à ma config</button>
+      <button class="btn sm gh" id="filtAll" aria-pressed="true">Tout</button>
+      <button class="btn sm gh" id="filtTop">★★★ seulement</button>
+    </div>
+    <div id="results"></div>
+  </div>
+</section>
+
+<!-- ==================== VUE : CONFIG ==================== -->
+<section class="view" id="v-build">
+  <h2>🧩 Ma config &amp; mon budget réel</h2>
+  <div class="sub">Note ici chaque pièce avec le <b>meilleur prix que tu as trouvé</b> et chez qui. Le total, l'alimentation nécessaire et les incompatibilités se calculent tout seuls. Tout est sauvegardé dans ton navigateur.</div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="k">Total pièces</div><div class="v ok" id="kTotal">0 €</div><div class="s" id="kCount">0 pièce notée</div></div>
+    <div class="kpi"><div class="k">Repère catalogue</div><div class="v" id="kRef">—</div><div class="s" id="kDelta">vs prix repères</div></div>
+    <div class="kpi"><div class="k">Alim conseillée</div><div class="v a" id="kPsu">—</div><div class="s" id="kPsuS">estimation charge</div></div>
+    <div class="kpi"><div class="k">Boutiques</div><div class="v" id="kShops" style="font-size:19px">—</div><div class="s" id="kShopsS">colis = frais de port</div></div>
+  </div>
+
+  <div id="compat"></div>
+
+  <div class="card scroll sect" style="padding:4px 6px">
+    <table class="tbl" id="buildTable">
+      <thead><tr>
+        <th style="width:112px">Poste</th><th>Pièce</th><th class="pin">Prix €</th><th class="shin">Boutique</th><th style="width:84px">Repère</th><th style="width:88px"></th>
+      </tr></thead>
+      <tbody id="buildBody"></tbody>
+    </table>
+  </div>
+
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn" id="copyBuild">📋 Copier la config</button>
+    <button class="btn gh" id="clearBuild">🗑️ Tout effacer</button>
+  </div>
+</section>
+
+<!-- ==================== VUE : CONFIGS TYPES ==================== -->
+<section class="view" id="v-presets">
+  <h2>📦 Configs types par budget</h2>
+  <div class="sub">Des cibles connues pour ne pas chercher dans le vide. Les totaux sont des fourchettes TTC <b>hors écran/clavier/souris</b> et hors Windows. Charge-en une dans « Ma config », puis chasse chaque ligne.</div>
+  <div class="grid g2" id="presets"></div>
+  <div class="hr"></div>
+  <h2>⚖️ Repères rapides : à quel prix c'est une bonne affaire ?</h2>
+  <div class="sub">Les seuils que j'utiliserais pour dire « j'achète » — à ajuster selon l'inflation mémoire en cours.</div>
+  <div class="card" style="padding:4px 16px" id="thresholds"></div>
+</section>
+
+<!-- ==================== VUE : PAYS ==================== -->
+<section class="view" id="v-pays">
+  <h2>🌍 Où acheter, pays par pays</h2>
+  <div class="sub">Les boutiques qui comptent vraiment dans chaque pays, et ce qu'il faut savoir avant de commander à l'étranger. Clique un nom pour ouvrir la boutique.</div>
+  <div id="ctyAlerts"></div>
+  <div class="grid g3 sect" id="countries"></div>
+</section>
+
+<!-- ==================== VUE : MÉTHODE ==================== -->
+<section class="view" id="v-methode">
+  <h2>🧠 La méthode du chasseur</h2>
+  <div class="sub">L'outil ne sert à rien sans la méthode. Voici l'ordre dans lequel je procéderais pour payer le moins cher possible sans me faire avoir.</div>
+  <div class="card sect" style="padding:4px 18px" id="steps"></div>
+
+  <h2>🔔 Mettre la chasse en pilote automatique</h2>
+  <div class="sub">Au lieu de rafraîchir toi-même, fais-toi prévenir quand le prix tombe.</div>
+  <div class="grid g3 sect" id="alerts"></div>
+
+  <h2>✅ Checklist achat d'occasion (GPU surtout)</h2>
+  <div class="sub">C'est là qu'on gagne 30 à 50 % — et là qu'on se fait avoir. Coche mentalement chaque ligne avant de payer.</div>
+  <div class="card sect" style="padding:10px 18px"><ul class="ckl" id="usedCk"></ul></div>
+
+  <h2>🚫 Les pièges qui coûtent cher</h2>
+  <div class="grid g2 sect" id="traps"></div>
+</section>
+
+</main>
+
+<footer>
+  <b style="color:var(--mut)">PC Hunter EU</b> — méta-chasseur de prix. Cette page n'affiche <b>aucun prix en direct</b> :
+  elle vise les bons moteurs avec la bonne requête et te donne les repères pour juger une offre.<br>
+  Les fourchettes de prix sont indicatives (zone euro, TTC) et vieillissent vite — surtout la RAM et les SSD.
+  Vérifie toujours le prix final, le port et la garantie avant d'acheter.
+</footer>
+</div>
+
+<script>
+/* =====================================================================
+   PC HUNTER EU — données
+   Les prix (p:[min,max]) sont des REPÈRES TTC zone euro, pas du temps réel.
+   ===================================================================== */
+
+const CATS = [
+  {id:'cpu',  e:'🧠', n:'Processeur',   kw:''},
+  {id:'gpu',  e:'🎮', n:'Carte graph.', kw:''},
+  {id:'mb',   e:'🔲', n:'Carte mère',   kw:''},
+  {id:'ram',  e:'💾', n:'Mémoire',      kw:''},
+  {id:'ssd',  e:'📀', n:'Stockage',     kw:''},
+  {id:'psu',  e:'⚡', n:'Alimentation', kw:''},
+  {id:'cool', e:'❄️', n:'Refroidiss.',  kw:''},
+  {id:'case', e:'📦', n:'Boîtier',      kw:''},
+  {id:'mon',  e:'🖥️', n:'Écran',        kw:''},
+  {id:'per',  e:'⌨️', n:'Périphériques',kw:''}
+];
+
+/* ---------- CATALOGUE ---------- */
+const PARTS = [
+/* --- CPU --- */
+{c:'cpu',n:'Intel Core i5-12400F',q:'i5-12400F',p:[80,115],sk:'LGA1700',w:117,b:'Budget roi',
+ nt:"Le meilleur ticket d'entrée gaming. Accepte la DDR4 → une config complète très peu chère. Souvent bradé en kit avec carte mère."},
+{c:'cpu',n:'Intel Core i5-13400F',q:'i5-13400F',p:[120,160],sk:'LGA1700',w:148,
+ nt:"~15 % plus rapide que le 12400F. À prendre seulement si l'écart de prix est faible."},
+{c:'cpu',n:'Intel Core i5-14400F',q:'i5-14400F',p:[130,170],sk:'LGA1700',w:148,
+ nt:"Quasi identique au 13400F. Achète celui des deux qui est le moins cher, point."},
+{c:'cpu',n:'AMD Ryzen 5 7500F',q:'Ryzen 5 7500F',p:[120,155],sk:'AM5',w:88,b:'Top value AM5',
+ nt:"Entrée AM5 la plus rentable : plateforme évolutive jusqu'aux X3D plus tard. Pas d'iGPU."},
+{c:'cpu',n:'AMD Ryzen 5 7600 / 7600X',q:'Ryzen 5 7600',p:[140,190],sk:'AM5',w:88,
+ nt:"Le 7600 non-X est plus frais et quasi aussi rapide. Vise le 7600 s'il est au même prix."},
+{c:'cpu',n:'AMD Ryzen 7 7700',q:'Ryzen 7 7700',p:[195,250],sk:'AM5',w:88,
+ nt:"8 cœurs sobres, bon pour jeu + stream/montage. Pas un gain gaming énorme vs 7600."},
+{c:'cpu',n:'AMD Ryzen 5 9600X',q:'Ryzen 5 9600X',p:[185,235],sk:'AM5',w:105,
+ nt:"Zen 5. Peu d'intérêt face au 7600 sauf si le prix est proche."},
+{c:'cpu',n:'AMD Ryzen 7 9700X',q:'Ryzen 7 9700X',p:[265,325],sk:'AM5',w:105},
+{c:'cpu',n:'Intel Core i5-14600KF',q:'i5-14600KF',p:[185,245],sk:'LGA1700',w:181,
+ nt:"Costaud en multi-tâche. Demande une bonne carte mère + un bon ventirad."},
+{c:'cpu',n:'Intel Core Ultra 5 245K',q:'Core Ultra 5 245K',p:[200,265],sk:'LGA1851',w:159,
+ nt:"Très sobre, mais plateforme LGA1851 chère. En gaming pur, l'AM5 reste plus rentable."},
+{c:'cpu',n:'Intel Core Ultra 7 265K',q:'Core Ultra 7 265K',p:[290,375],sk:'LGA1851',w:250},
+{c:'cpu',n:'AMD Ryzen 7 7800X3D',q:'Ryzen 7 7800X3D',p:[310,400],sk:'AM5',w:120,b:'Gaming',
+ nt:"Toujours un monstre en jeu pour sa conso. Sous 340 € c'est une excellente affaire."},
+{c:'cpu',n:'AMD Ryzen 7 9800X3D',q:'Ryzen 7 9800X3D',p:[420,510],sk:'AM5',w:120,b:'Roi du jeu',
+ nt:"Le meilleur CPU gaming. Rarement bradé : surveille les packs carte mère + CPU."},
+{c:'cpu',n:'AMD Ryzen 9 9950X3D',q:'Ryzen 9 9950X3D',p:[600,740],sk:'AM5',w:170,
+ nt:"Jeu + création lourde. Inutile pour du jeu seul : le 9800X3D fait pareil pour 200 € de moins."},
+
+/* --- GPU --- */
+{c:'gpu',n:'Intel Arc B580 12 Go',q:'Arc B580',p:[235,310],w:190,
+ nt:"12 Go pour pas cher, très bon en 1080p/1440p. Demande un CPU récent (resizable BAR obligatoire)."},
+{c:'gpu',n:'NVIDIA RTX 5060 8 Go',q:'RTX 5060',p:[285,345],w:145,
+ nt:"8 Go, c'est juste en 2026 : certains jeux saturent en 1440p. Préfère 16 Go à prix proche."},
+{c:'gpu',n:'AMD RX 9060 XT 16 Go',q:'RX 9060 XT 16GB',p:[325,400],w:160,b:'Value 1440p',
+ nt:"16 Go à petit prix = le choix malin pour durer en 1440p. Attention à la variante 8 Go, à éviter."},
+{c:'gpu',n:'NVIDIA RTX 5060 Ti 16 Go',q:'RTX 5060 Ti 16GB',p:[410,500],w:180,
+ nt:"Version 16 Go uniquement. Bon compromis si tu veux DLSS + ray tracing."},
+{c:'gpu',n:'AMD RX 9070 16 Go',q:'RX 9070',p:[510,620],w:220,
+ nt:"Excellent 1440p. Souvent à peine moins cher que la 9070 XT : compare les deux."},
+{c:'gpu',n:'NVIDIA RTX 5070 12 Go',q:'RTX 5070',p:[550,660],w:250,
+ nt:"12 Go seulement à ce prix. La 9070 XT la bat souvent en rastérisation pour un prix voisin."},
+{c:'gpu',n:'AMD RX 9070 XT 16 Go',q:'RX 9070 XT',p:[620,740],w:304,b:'Meilleur €/fps haut',
+ nt:"Le meilleur rapport perf/prix du haut de gamme. Vise les modèles 2 ou 3 ventilateurs sobres."},
+{c:'gpu',n:'NVIDIA RTX 5070 Ti 16 Go',q:'RTX 5070 Ti',p:[780,930],w:300,
+ nt:"Très bonne en 1440p/4K. Rarement sous le prix conseillé : patience."},
+{c:'gpu',n:'NVIDIA RTX 5080 16 Go',q:'RTX 5080',p:[1080,1380],w:360,
+ nt:"4K élevé. Gros écart de prix entre modèles : les versions « de base » suffisent largement."},
+{c:'gpu',n:'NVIDIA RTX 5090 32 Go',q:'RTX 5090',p:[2150,2800],w:575,
+ nt:"Zone de pure déraison. Si c'est pour jouer, l'argent est mieux placé ailleurs."},
+{c:'gpu',n:'⟲ RX 6800 XT 16 Go (occasion)',q:'RX 6800 XT',p:[260,360],w:300,b:'Occasion',b2:1,
+ nt:"La meilleure affaire du marché de l'occasion : 16 Go, niveau 1440p élevé pour ~300 €."},
+{c:'gpu',n:'⟲ RTX 3080 10 Go (occasion)',q:'RTX 3080',p:[260,360],w:320,b:'Occasion',b2:1,
+ nt:"Perf solides mais 10 Go et grosse conso. Vérifie bien le passé minier de la carte."},
+{c:'gpu',n:'⟲ RX 7800 XT 16 Go (occasion)',q:'RX 7800 XT',p:[350,450],w:263,b:'Occasion',b2:1,
+ nt:"Souvent encore sous garantie, 16 Go, très bon 1440p. Excellent compromis risque/prix."},
+{c:'gpu',n:'⟲ RTX 4070 / Super (occasion)',q:'RTX 4070 Super',p:[380,500],w:220,b:'Occasion',b2:1,
+ nt:"Sobre et efficace, DLSS complet. 12 Go, ça commence à limiter en 4K."},
+
+/* --- Carte mère --- */
+{c:'mb',n:'AMD A620 (entrée AM5)',q:'A620 AM5',p:[65,95],sk:'AM5',
+ nt:"Suffisant pour un 7500F/7600 non overclocké. Vérifie qu'elle supporte l'EXPO 6000."},
+{c:'mb',n:'AMD B650 (DDR5)',q:'B650 DDR5',p:[100,150],sk:'AM5',b:'Sweet spot',
+ nt:"Le bon choix pour 90 % des configs AM5. Prends-en une avec dissipateur sur le M.2."},
+{c:'mb',n:'AMD B650E / B850',q:'B850 AM5',p:[150,215],sk:'AM5',
+ nt:"PCIe 5.0 pour le GPU et le SSD. Utile surtout si tu gardes la machine très longtemps."},
+{c:'mb',n:'AMD X870 / X870E',q:'X870E',p:[270,400],sk:'AM5',
+ nt:"Pour 9950X3D + USB4 + plusieurs SSD rapides. Luxe inutile pour du jeu seul."},
+{c:'mb',n:'Intel B760 DDR4',q:'B760 DDR4',p:[85,125],sk:'LGA1700',b:'Combo pas cher',
+ nt:"Associée au 12400F + DDR4, c'est la base la moins chère pour jouer correctement."},
+{c:'mb',n:'Intel B760 DDR5',q:'B760 DDR5',p:[100,145],sk:'LGA1700'},
+{c:'mb',n:'Intel Z790',q:'Z790',p:[160,260],sk:'LGA1700',
+ nt:"Nécessaire seulement pour overclocker un CPU « K »."},
+{c:'mb',n:'Intel B860 / Z890',q:'Z890',p:[150,330],sk:'LGA1851',
+ nt:"Plateforme Core Ultra. Cartes encore chères : pèse bien face à l'AM5."},
+{c:'mb',n:'AMD B550 (AM4, budget)',q:'B550',p:[75,120],sk:'AM4',
+ nt:"Seulement si tu récupères un CPU AM4 d'occasion (5600 / 5700X3D). Plateforme en fin de vie."},
+
+/* --- RAM --- */
+{c:'ram',n:'DDR5 2×16 Go 6000 CL30',q:'DDR5 32GB 6000 CL30',p:[95,175],b:'Standard AM5',
+ nt:"LE kit à viser pour AM5. Active le profil EXPO/XMP dans le BIOS, sinon tu tournes à 4800."},
+{c:'ram',n:'DDR5 2×32 Go 6000 CL30',q:'DDR5 64GB 6000 CL30',p:[190,330],
+ nt:"Utile pour création/VM. Aucun gain en jeu par rapport à 32 Go."},
+{c:'ram',n:'DDR5 2×16 Go 5600 CL36',q:'DDR5 32GB 5600',p:[85,155],
+ nt:"Option low-cost, 2 à 4 % plus lente en jeu. À prendre si l'écart dépasse 25 €."},
+{c:'ram',n:'DDR4 2×16 Go 3600 CL16',q:'DDR4 32GB 3600 CL16',p:[55,105],b:'Combo pas cher',
+ nt:"Pour une base Intel 12400F DDR4 ou AM4. Rapport prix/perf encore imbattable."},
+
+/* --- SSD --- */
+{c:'ssd',n:'NVMe 1 To Gen4 (bon TLC)',q:'SSD NVMe 1TB Gen4',p:[65,125],b:'Minimum vital',
+ nt:"Cibles : WD SN850X, Lexar NM790, Samsung 990 EVO Plus, Kingston KC3000. Évite le QLC sans DRAM."},
+{c:'ssd',n:'NVMe 2 To Gen4 (bon TLC)',q:'SSD NVMe 2TB Gen4',p:[115,210],b:'Sweet spot',
+ nt:"Le meilleur €/To aujourd'hui. Un seul SSD de 2 To vaut mieux que deux de 1 To."},
+{c:'ssd',n:'NVMe 4 To Gen4',q:'SSD NVMe 4TB',p:[240,420],
+ nt:"Pour grosse ludothèque. Vérifie le €/To : parfois 2×2 To coûte moins cher."},
+{c:'ssd',n:'HDD 4 To (stockage froid)',q:'HDD 4TB',p:[80,120],
+ nt:"Uniquement pour archiver. Ne jamais installer un jeu récent dessus."},
+
+/* --- Alim --- */
+{c:'psu',n:'650 W 80+ Gold ATX 3.1',q:'650W Gold ATX 3.1',p:[65,100],
+ nt:"Suffit jusqu'à une RX 9070 / RTX 5070. Marques sûres : Seasonic, be quiet!, Corsair RM, MSI MAG."},
+{c:'psu',n:'750 W 80+ Gold ATX 3.1',q:'750W Gold ATX 3.1',p:[85,130],b:'Polyvalente',
+ nt:"Le choix par défaut : couvre presque tout jusqu'à la 5070 Ti, avec le connecteur 12V-2x6."},
+{c:'psu',n:'850 W 80+ Gold ATX 3.1',q:'850W Gold ATX 3.1',p:[110,170],
+ nt:"Pour 9070 XT / 5070 Ti / 5080 avec de la marge. Modulaire de préférence."},
+{c:'psu',n:'1000 W+ Gold/Platinum',q:'1000W Gold ATX 3.1',p:[155,240],
+ nt:"Obligatoire pour une 5090. Inutile et moins efficace en dessous de 400 W de charge."},
+
+/* --- Refroidissement --- */
+{c:'cool',n:'Thermalright Peerless Assassin 120 SE',q:'Peerless Assassin 120 SE',p:[30,45],b:'Le hold-up',
+ nt:"Perf d'un ventirad à 80 € pour 35 €. Le meilleur achat de tout le PC, sans discussion."},
+{c:'cool',n:'Thermalright Phantom Spirit 120 SE',q:'Phantom Spirit 120 SE',p:[36,52],
+ nt:"Un cran au-dessus du Peerless. Suffisant même pour un 14600KF."},
+{c:'cool',n:'DeepCool AK620 / AK500',q:'DeepCool AK620',p:[42,68],
+ nt:"Solide et sobre. Vérifie la hauteur (160 mm) par rapport à ton boîtier."},
+{c:'cool',n:'Arctic Liquid Freezer III 360',q:'Arctic Liquid Freezer III 360',p:[80,120],
+ nt:"Le meilleur AIO en €/perf. N'a de sens que pour un CPU très chaud ou pour l'esthétique."},
+
+/* --- Boîtier --- */
+{c:'case',n:'Montech Air 903 MAX / XR',q:'Montech Air 903',p:[55,85],b:'Value',
+ nt:"Ventilateurs inclus, flux d'air excellent pour le prix. Finition correcte sans plus."},
+{c:'case',n:'Lian Li Lancool 216 / 207',q:'Lian Li Lancool 216',p:[70,100],
+ nt:"Référence du refroidissement. Le 207 est très compact : vérifie la longueur du GPU."},
+{c:'case',n:'Fractal Pop Air / Focus 2',q:'Fractal Pop Air',p:[60,95],
+ nt:"Sobre, bien construit, silencieux. Valeur sûre si tu n'aimes pas le style « gamer »."},
+{c:'case',n:'Corsair 4000D Airflow',q:'Corsair 4000D Airflow',p:[75,110],
+ nt:"Très facile à monter, gestion des câbles parfaite. Deux ventilateurs seulement : prévois-en."},
+
+/* --- Écran --- */
+{c:'mon',n:'24-25" 1080p 180 Hz IPS',q:'moniteur 24 1080p 180Hz IPS',p:[100,165],
+ nt:"Idéal pour les jeux compétitifs à petit budget. Ne monte pas en 1440p sous 24 pouces."},
+{c:'mon',n:'27" 1440p 180-240 Hz IPS',q:'moniteur 27 1440p 180Hz IPS',p:[165,280],b:'Sweet spot',
+ nt:"Le vrai bon compromis en 2026. Vise au moins 165 Hz et un temps de réponse honnête."},
+{c:'mon',n:'27" 1440p OLED 240 Hz',q:'moniteur 27 1440p OLED 240Hz',p:[400,650],
+ nt:"Image spectaculaire. Attention au marquage si tu affiches des interfaces fixes toute la journée."},
+{c:'mon',n:'27-32" 4K 160 Hz',q:'moniteur 4K 160Hz',p:[350,600],
+ nt:"N'a de sens qu'à partir d'une 9070 XT / 5070 Ti, sinon tu joueras en 1440p upscalé."},
+
+/* --- Périphériques --- */
+{c:'per',n:'Souris gaming légère (filaire)',q:'souris gaming legere',p:[25,55],
+ nt:"Les capteurs d'entrée de gamme actuels sont excellents. Payer plus de 60 € n'apporte presque rien."},
+{c:'per',n:'Clavier mécanique 60-75 %',q:'clavier mecanique 75%',p:[35,80],
+ nt:"Cherche « hot-swap » pour changer les switchs plus tard sans souder."},
+{c:'per',n:'Casque / micro-casque',q:'casque gaming',p:[35,90],
+ nt:"Un casque audio classique + un micro séparé bat presque toujours un casque gamer au même prix."}
+];
+
+/* ---------- SOURCES ----------
+   u = recherche native (null → on passe par une recherche Google ciblée sur le site)
+   s = priorité (3 = commence par là)                                        */
+const SRC = [
+/* ======== COMPARATEURS PANEUROPÉENS ======== */
+{g:'cmp',f:'🇦🇹🇩🇪',n:'Geizhals / Preisvergleich',d:'geizhals.eu',s:3,
+ u:q=>'https://geizhals.eu/?fs='+q,
+ nt:"La référence absolue en Europe. Centaines de marchands DE/AT/PL/UK, historique de prix, filtres techniques très fins et alerte prix (« Preiswecker »). Commence toujours ici."},
+{g:'cmp',f:'🇩🇪',n:'Geizhals Allemagne',d:'geizhals.de',s:3,
+ u:q=>'https://geizhals.de/?fs='+q,
+ nt:"Vue centrée sur les marchands allemands — là où les composants sont statistiquement les moins chers d'Europe."},
+{g:'cmp',f:'🇬🇧',n:'Skinflint (Geizhals UK)',d:'skinflint.co.uk',s:2,
+ u:q=>'https://skinflint.co.uk/?fs='+q,
+ nt:"Le même moteur, côté britannique. Utile pour comparer, mais douane + TVA à l'import depuis l'UE."},
+{g:'cmp',f:'🇵🇱',n:'Cenowarka (Geizhals PL)',d:'cenowarka.pl',s:2,
+ u:q=>'https://www.cenowarka.pl/?fs='+q,
+ nt:"Pologne : souvent les prix les plus bas d'Europe sur le GPU et la carte mère. Attention au port."},
+{g:'cmp',f:'🇩🇪',n:'Idealo Allemagne',d:'idealo.de',s:3,
+ u:q=>'https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q='+q,
+ nt:"Le plus gros comparateur grand public d'Europe. Excellent historique de prix et alertes par e-mail."},
+{g:'cmp',f:'🇫🇷',n:'Idealo France',d:'idealo.fr',s:3,
+ u:q=>'https://www.idealo.fr/prix/MainSearchProductCategory.html?q='+q,
+ nt:"Version française : marchands qui livrent en France, prix TTC, pas de surprise de douane."},
+{g:'cmp',f:'🇮🇹',n:'Idealo Italie',d:'idealo.it',s:2,
+ u:q=>'https://www.idealo.it/prezzi/MainSearchProductCategory.html?q='+q},
+{g:'cmp',f:'🇪🇸',n:'Idealo Espagne',d:'idealo.es',s:2,
+ u:q=>'https://www.idealo.es/precios/MainSearchProductCategory.html?q='+q},
+{g:'cmp',f:'🇦🇹',n:'Idealo Autriche',d:'idealo.at',s:1,
+ u:q=>'https://www.idealo.at/preisvergleich/MainSearchProductCategory.html?q='+q},
+{g:'cmp',f:'🇬🇧',n:'Idealo UK',d:'idealo.co.uk',s:1,
+ u:q=>'https://www.idealo.co.uk/compare/MainSearchProductCategory.html?q='+q},
+{g:'cmp',f:'🇳🇱🇧🇪',n:'Tweakers Pricewatch',d:'tweakers.net',s:3,
+ u:q=>'https://tweakers.net/pricewatch/zoeken/?keyword='+q,
+ nt:"Le meilleur comparateur du Benelux, très précis techniquement, avec graphique d'évolution des prix. Indispensable si tu es en Belgique."},
+{g:'cmp',f:'🇫🇷',n:'Ledenicheur (Prisjakt FR)',d:'ledenicheur.fr',s:2,
+ u:q=>'https://www.ledenicheur.fr/search?search='+q,
+ nt:"Version française du comparateur nordique Prisjakt. Bon complément d'Idealo sur les marchands FR."},
+{g:'cmp',f:'🇸🇪',n:'Prisjakt Suède',d:'prisjakt.nu',s:2,
+ u:q=>'https://www.prisjakt.nu/search?search='+q,
+ nt:"Nordiques : parfois des prix très bas sur l'écran et le périphérique."},
+{g:'cmp',f:'🇩🇰',n:'Prisjagt Danemark',d:'prisjagt.dk',s:1,
+ u:q=>'https://www.prisjagt.dk/search?search='+q},
+{g:'cmp',f:'🇳🇴',n:'Prisjakt Norvège',d:'prisjakt.no',s:1,
+ u:q=>'https://www.prisjakt.no/search?search='+q},
+{g:'cmp',f:'🇫🇮',n:'Hintaopas Finlande',d:'hintaopas.fi',s:1,
+ u:q=>'https://www.hintaopas.fi/search?search='+q},
+{g:'cmp',f:'🇩🇰🇬🇧',n:'PriceRunner',d:'pricerunner.dk',s:1,
+ u:q=>'https://www.pricerunner.dk/search?q='+q},
+{g:'cmp',f:'🇮🇹',n:'Trovaprezzi',d:'trovaprezzi.it',s:2,
+ u:q=>'https://www.trovaprezzi.it/categoria.aspx?libera='+q,
+ nt:"Le comparateur italien de référence. L'Italie casse souvent les prix sur les SSD et les écrans."},
+{g:'cmp',f:'🇵🇱',n:'Ceneo',d:'ceneo.pl',s:2,
+ u:q=>'https://www.ceneo.pl/;szukaj-'+q,
+ nt:"Le comparateur polonais n°1. Couplé à x-kom / Morele, souvent imbattable."},
+{g:'cmp',f:'🇨🇿',n:'Heureka',d:'heureka.cz',s:1,
+ u:q=>'https://www.heureka.cz/?h%5Bfraze%5D='+q,
+ nt:"République tchèque / Slovaquie. À croiser avec Alza."},
+{g:'cmp',f:'🇭🇺',n:'Árukereső',d:'arukereso.hu',s:1,u:null},
+{g:'cmp',f:'🇳🇱',n:'Kieskeurig',d:'kieskeurig.nl',s:1,u:null},
+{g:'cmp',f:'🇩🇪',n:'billiger.de',d:'billiger.de',s:1,u:null},
+{g:'cmp',f:'🇩🇪',n:'guenstiger.de',d:'guenstiger.de',s:1,u:null},
+{g:'cmp',f:'🇪🇺',n:'PCPartPicker Europe',d:'pcpartpicker.com',s:3,
+ u:q=>'https://pcpartpicker.com/search/?q='+q,
+ nt:"Choisis ton pays en haut à droite (DE, FR, IT, ES, NL, BE, SE, DK…). Ajoute la vérification de compatibilité et l'historique de prix par pièce."},
+{g:'cmp',f:'🌍',n:'Google Shopping',d:'google.com',s:2,
+ u:q=>'https://www.google.com/search?tbm=shop&q='+q,
+ nt:"Balayage brutal mais utile : remonte parfois des petites boutiques absentes des comparateurs."},
+{g:'cmp',f:'📉',n:'Keepa — historique Amazon',d:'keepa.com',s:3,
+ u:q=>'https://keepa.com/#!search/1-'+q,
+ nt:"Indispensable : montre l'historique de prix Amazon sur tous les domaines européens. Une « promo » Amazon est souvent juste un retour au prix normal — Keepa le prouve en 3 secondes."},
+{g:'cmp',f:'📉',n:'CamelCamelCamel',d:'camelcamelcamel.com',s:2,
+ u:q=>'https://camelcamelcamel.com/search?sq='+q,
+ nt:"Alternative à Keepa pour l'historique Amazon, avec alertes par e-mail gratuites."},
+
+/* ======== BOUTIQUES — ALLEMAGNE (le cœur du marché) ======== */
+{g:'shop',f:'🇩🇪',n:'Mindfactory',d:'mindfactory.de',s:3,
+ nt:"Souvent le moins cher d'Europe. Regarde surtout le « Mindstar » : déstockage à prix cassés, stock qui tourne toutes les heures. Livre dans toute l'UE."},
+{g:'shop',f:'🇩🇪',n:'Alternate',d:'alternate.de',s:3,
+ nt:"Très gros stock, section « Schnäppchen » (bonnes affaires) et outlet de retours clients à -10/-25 %."},
+{g:'shop',f:'🇩🇪',n:'Caseking',d:'caseking.de',s:2,
+ nt:"Spécialiste du matériel enthousiaste. Section B-Ware (retours testés) régulièrement intéressante."},
+{g:'shop',f:'🇩🇪',n:'Cyberport',d:'cyberport.de',s:2,nt:"Bons prix ponctuels, et un B-Stock très correct."},
+{g:'shop',f:'🇩🇪',n:'notebooksbilliger',d:'notebooksbilliger.de',s:2,nt:"Pas que des portables : écrans et SSD souvent agressifs."},
+{g:'shop',f:'🇩🇪',n:'Computeruniverse',d:'computeruniverse.net',s:2,nt:"Livre dans toute l'Europe, interface multilingue, prix compétitifs."},
+{g:'shop',f:'🇩🇪',n:'Jacob Elektronik',d:'jacob.de',s:1,nt:"Orienté pro, mais prix parfois très bas sur les SSD et alims."},
+{g:'shop',f:'🇩🇪',n:'ARLT',d:'arlt.com',s:1},
+{g:'shop',f:'🇩🇪',n:'Galaxus Allemagne',d:'galaxus.de',s:2,nt:"Groupe suisse Digitec. Transparence sur le stock et prix souvent bons."},
+
+/* ======== BOUTIQUES — FRANCE ======== */
+{g:'shop',f:'🇫🇷',n:'LDLC',d:'ldlc.com',s:3,
+ nt:"Référence française : SAV solide, retrait en magasin. Rarement le moins cher, mais section « Bons plans » et déstockage à suivre."},
+{g:'shop',f:'🇫🇷',n:'Materiel.net',d:'materiel.net',s:3,nt:"Même groupe que LDLC. Compare les deux, les prix diffèrent parfois sur la même référence."},
+{g:'shop',f:'🇫🇷',n:'TopAchat',d:'topachat.com',s:3,nt:"Historiquement le plus agressif sur les prix en France. Surveille les « Offres du moment »."},
+{g:'shop',f:'🇫🇷',n:'GrosBill',d:'grosbill.com',s:2,nt:"Bons coups ponctuels, et du matériel reconditionné / fin de série."},
+{g:'shop',f:'🇫🇷',n:'Cybertek',d:'cybertek.fr',s:2},
+{g:'shop',f:'🇫🇷',n:'1FODISCOUNT',d:'1fodiscount.com',s:1,nt:"Petit marchand, prix parfois très bas. Vérifie les délais annoncés."},
+{g:'shop',f:'🇫🇷',n:'Rue du Commerce',d:'rueducommerce.fr',s:1},
+{g:'shop',f:'🇫🇷',n:'Cdiscount',d:'cdiscount.com',s:2,nt:"À surveiller pendant les grosses opérations commerciales, avec codes promo empilables."},
+{g:'shop',f:'🇫🇷',n:'Fnac / Darty',d:'fnac.com',s:1,nt:"Rarement les moins chers, mais les adhérents et les opérations « -X € dès Y € » peuvent renverser le calcul."},
+
+/* ======== BOUTIQUES — BENELUX ======== */
+{g:'shop',f:'🇳🇱',n:'Megekko',d:'megekko.nl',s:2,nt:"Très bons prix, livre en Belgique et souvent en France."},
+{g:'shop',f:'🇳🇱',n:'Azerty',d:'azerty.nl',s:2},
+{g:'shop',f:'🇳🇱',n:'Alternate Pays-Bas',d:'alternate.nl',s:2},
+{g:'shop',f:'🇳🇱',n:'Informatique.nl',d:'informatique.nl',s:1},
+{g:'shop',f:'🇧🇪',n:'Coolblue',d:'coolblue.be',s:1,nt:"Service excellent, prix moyens. Utile pour un retour facile."},
+
+/* ======== BOUTIQUES — ESPAGNE / ITALIE / PORTUGAL ======== */
+{g:'shop',f:'🇪🇸',n:'PcComponentes',d:'pccomponentes.com',s:3,
+ nt:"Le poids lourd espagnol. Très agressif, surtout sur les GPU et les kits CPU + carte mère. Livre dans une bonne partie de l'UE."},
+{g:'shop',f:'🇪🇸',n:'Coolmod',d:'coolmod.com',s:2},
+{g:'shop',f:'🇪🇸',n:'Neobyte',d:'neobyte.es',s:1},
+{g:'shop',f:'🇮🇹',n:'Drexcomputer',d:'drexcomputer.it',s:2,nt:"Souvent le moins cher d'Italie sur les composants."},
+{g:'shop',f:'🇮🇹',n:'Next.it',d:'next.it',s:1},
+{g:'shop',f:'🇮🇹',n:'TopSilicon',d:'topsilicon.com',s:1},
+{g:'shop',f:'🇵🇹',n:'Globaldata / PCDIGA',d:'pcdiga.com',s:1},
+
+/* ======== BOUTIQUES — EST & NORD ======== */
+{g:'shop',f:'🇵🇱',n:'x-kom',d:'x-kom.pl',s:2,nt:"Géant polonais, prix bas et fréquentes ventes flash."},
+{g:'shop',f:'🇵🇱',n:'Morele.net',d:'morele.net',s:2},
+{g:'shop',f:'🇨🇿',n:'Alza',d:'alza.cz',s:2,nt:"Livre aussi en DE/AT/HU/SK. Section « Bazar » (retours) très intéressante."},
+{g:'shop',f:'🇩🇰',n:'Proshop',d:'proshop.dk',s:2,nt:"Livre dans plusieurs pays européens, prix très compétitifs, outlet régulier."},
+{g:'shop',f:'🇸🇪',n:'Inet',d:'inet.se',s:1},
+{g:'shop',f:'🇳🇴',n:'Komplett',d:'komplett.no',s:1},
+
+/* ======== AMAZON & MARKETPLACES ======== */
+{g:'shop',f:'🇩🇪',n:'Amazon Allemagne',d:'amazon.de',s:3,
+ u:q=>'https://www.amazon.de/s?k='+q,
+ nt:"Le plus gros catalogue d'Europe. Croise systématiquement avec Keepa pour savoir si le prix est vraiment bas."},
+{g:'shop',f:'🇫🇷',n:'Amazon France',d:'amazon.fr',s:3,u:q=>'https://www.amazon.fr/s?k='+q},
+{g:'shop',f:'🇮🇹',n:'Amazon Italie',d:'amazon.it',s:2,u:q=>'https://www.amazon.it/s?k='+q,
+ nt:"Très souvent moins cher que le .fr sur la même référence, et livraison en France incluse dans Prime."},
+{g:'shop',f:'🇪🇸',n:'Amazon Espagne',d:'amazon.es',s:2,u:q=>'https://www.amazon.es/s?k='+q},
+{g:'shop',f:'🇳🇱',n:'Amazon Pays-Bas',d:'amazon.nl',s:1,u:q=>'https://www.amazon.nl/s?k='+q},
+{g:'shop',f:'🇵🇱',n:'Amazon Pologne',d:'amazon.pl',s:1,u:q=>'https://www.amazon.pl/s?k='+q},
+
+/* ======== OCCASION & RECONDITIONNÉ ======== */
+{g:'used',f:'🇩🇪',n:'Kleinanzeigen (ex-eBay DE)',d:'kleinanzeigen.de',s:3,
+ u:q=>'https://www.kleinanzeigen.de/s-'+q.replace(/\+/g,'-')+'/k0',
+ nt:"LE marché d'occasion d'Europe pour le matériel PC. Volume énorme, prix bas. Privilégie un vendeur avec évaluations et un envoi suivi avec protection acheteur."},
+{g:'used',f:'🇩🇪',n:'eBay Allemagne',d:'ebay.de',s:3,
+ u:q=>'https://www.ebay.de/sch/i.html?_nkw='+q,
+ nt:"Enchères + protection acheteur. Filtre « Vendu » pour connaître la vraie cote d'une carte d'occasion."},
+{g:'used',f:'🇫🇷',n:'Leboncoin',d:'leboncoin.fr',s:3,
+ nt:"Le plus pratique en France (remise en main propre = test possible avant de payer). Prix un peu plus hauts qu'en Allemagne."},
+{g:'used',f:'🇫🇷',n:'eBay France',d:'ebay.fr',s:2,u:q=>'https://www.ebay.fr/sch/i.html?_nkw='+q},
+{g:'used',f:'🇳🇱',n:'Marktplaats',d:'marktplaats.nl',s:2},
+{g:'used',f:'🇪🇸',n:'Wallapop',d:'wallapop.com',s:2},
+{g:'used',f:'🇮🇹',n:'Subito',d:'subito.it',s:2},
+{g:'used',f:'🇵🇱',n:'OLX',d:'olx.pl',s:1},
+{g:'used',f:'🇸🇪',n:'Blocket',d:'blocket.se',s:1},
+{g:'used',f:'♻️',n:'Amazon Warehouse',d:'amazon.de',s:3,
+ u:q=>'https://www.amazon.de/s?k='+q+'&i=warehouse-deals',
+ nt:"Retours clients vendus -10 à -40 %, avec la garantie et le retour Amazon. Le meilleur rapport risque/économie de toute la liste."},
+{g:'used',f:'♻️',n:'Mindfactory B-Ware',d:'mindfactory.de',s:2,
+ nt:"Retours testés, souvent comme neufs. Cherche « B-Ware » sur le site."},
+{g:'used',f:'♻️',n:'Alternate Outlet',d:'alternate.de',s:2,nt:"Section « Outlet » : retours, emballages ouverts, fins de série."},
+{g:'used',f:'♻️',n:'Back Market',d:'backmarket.fr',s:1,nt:"Surtout pour les écrans et les PC complets reconditionnés, moins pour les composants."},
+{g:'used',f:'♻️',n:'Refurbed',d:'refurbed.fr',s:1},
+
+/* ======== CHASSE AUX DEALS & ALERTES ======== */
+{g:'deal',f:'🇩🇪',n:'mydealz',d:'mydealz.de',s:3,
+ nt:"La communauté deals la plus efficace d'Europe pour le matériel PC. Crée une alerte par mot-clé (ex. « 9070 XT ») et tu reçois une notification à chaque bon plan."},
+{g:'deal',f:'🇫🇷',n:'Dealabs',d:'dealabs.com',s:3,
+ nt:"Version française de mydealz. Alertes par mot-clé également — à configurer avant même de commencer à chercher."},
+{g:'deal',f:'🇮🇹',n:'Pepper Italie',d:'pepper.it',s:1},
+{g:'deal',f:'🇪🇸',n:'Chollometro',d:'chollometro.com',s:1},
+{g:'deal',f:'🇦🇹',n:'Preisjäger',d:'preisjaeger.at',s:1},
+{g:'deal',f:'🇵🇱',n:'Pepper Pologne',d:'pepper.pl',s:1},
+{g:'deal',f:'💬',n:'Reddit — bons plans hardware',d:'reddit.com',s:2,
+ u:q=>'https://www.reddit.com/search/?q='+q+'%20deal&sort=new',
+ nt:"Cherche aussi r/buildapcsales et r/hardwaredeals. Beaucoup de contenu américain : filtre sur l'Europe."},
+{g:'deal',f:'📊',n:'TechPowerUp — base GPU',d:'techpowerup.com',s:3,
+ u:q=>'https://www.techpowerup.com/gpu-specs/?ajaxsrch='+q,
+ nt:"Pas un prix, mais le juge de paix : caractéristiques exactes, conso réelle, et à quelle carte une référence est comparable. Évite d'acheter une « RTX 5060 » en croyant acheter une 5070."}
+];
+
+/* ---------- CONFIGS TYPES ---------- */
+const PRESETS = [
+{n:'Le minimum honnête',pr:'≈ 580 – 680 €',d:'1080p, 60-100 fps en réglages moyens/élevés',
+ it:[['CPU','Intel Core i5-12400F','80-115'],['Carte mère','Intel B760 DDR4','85-125'],
+     ['Mémoire','DDR4 2×16 Go 3600 CL16','55-105'],['GPU','Intel Arc B580 12 Go','235-310'],
+     ['SSD','NVMe 1 To Gen4','65-125'],['Alim','650 W Gold ATX 3.1','65-100'],
+     ['Boîtier','Montech Air 903 / Fractal Pop Air','55-85'],['Ventirad','Ventirad boîte (suffisant)','0']],
+ nt:"Le combo 12400F + DDR4 est la base la moins chère pour jouer correctement. Cherche un pack CPU + carte mère, c'est souvent 20 à 30 € de moins."},
+{n:'Le bon rapport qualité-prix',pr:'≈ 780 – 920 €',d:'1080p élevé / 1440p entrée de gamme',
+ it:[['CPU','AMD Ryzen 5 7500F','120-155'],['Carte mère','AMD B650 DDR5','100-150'],
+     ['Mémoire','DDR5 2×16 Go 6000 CL30','95-175'],['GPU','AMD RX 9060 XT 16 Go','325-400'],
+     ['SSD','NVMe 1 To Gen4','65-125'],['Alim','650 W Gold ATX 3.1','65-100'],
+     ['Boîtier','Lian Li Lancool 216','70-100'],['Ventirad','Peerless Assassin 120 SE','30-45']],
+ nt:"Mon choix par défaut si tu veux garder la machine 5 ans : plateforme AM5 évolutive et 16 Go de VRAM."},
+{n:'1440p haute fréquence',pr:'≈ 1 050 – 1 250 €',d:'1440p, 100-144 fps en réglages élevés',
+ it:[['CPU','AMD Ryzen 5 7600 (ou 7500F)','140-190'],['Carte mère','AMD B650 DDR5','100-150'],
+     ['Mémoire','DDR5 2×16 Go 6000 CL30','95-175'],['GPU','AMD RX 9070 / RTX 5070','510-660'],
+     ['SSD','NVMe 2 To Gen4','115-210'],['Alim','750 W Gold ATX 3.1','85-130'],
+     ['Boîtier','Lian Li Lancool 216','70-100'],['Ventirad','Phantom Spirit 120 SE','36-52']],
+ nt:"Ne monte pas le CPU avant le GPU : à budget égal, 100 € de plus sur la carte graphique rapportent toujours plus de fps."},
+{n:'Haut de gamme raisonnable',pr:'≈ 1 450 – 1 750 €',d:'1440p ultra / 4K avec upscaling',
+ it:[['CPU','AMD Ryzen 7 7800X3D','310-400'],['Carte mère','AMD B650E / B850','150-215'],
+     ['Mémoire','DDR5 2×16 Go 6000 CL30','95-175'],['GPU','AMD RX 9070 XT 16 Go','620-740'],
+     ['SSD','NVMe 2 To Gen4','115-210'],['Alim','850 W Gold ATX 3.1','110-170'],
+     ['Boîtier','Corsair 4000D Airflow','75-110'],['Ventirad','Phantom Spirit 120 SE','36-52']],
+ nt:"Si tu trouves un 9800X3D à moins de 80 € d'écart avec le 7800X3D, prends le 9800X3D."},
+{n:'4K sans compromis',pr:'≈ 2 200 – 2 700 €',d:'4K, 100-144 fps',
+ it:[['CPU','AMD Ryzen 7 9800X3D','420-510'],['Carte mère','AMD B850 / X870','150-400'],
+     ['Mémoire','DDR5 2×16 Go 6000 CL30','95-175'],['GPU','NVIDIA RTX 5080 16 Go','1080-1380'],
+     ['SSD','NVMe 2 To Gen4','115-210'],['Alim','850-1000 W Gold','110-240'],
+     ['Boîtier','Lian Li Lancool 216','70-100'],['Ventirad','Arctic Liquid Freezer III 360','80-120']],
+ nt:"À ce niveau, ne paie jamais le prix fort : attends une baisse ou un déstockage, l'écart entre modèles d'une même carte atteint souvent 200 €."},
+{n:"Le coup du chasseur (occasion)",pr:'≈ 620 – 780 €',d:'Perf de config à 1 100 €, avec du risque maîtrisé',
+ it:[['CPU','Intel Core i5-12400F (neuf)','80-115'],['Carte mère','Intel B760 DDR4 (neuf)','85-125'],
+     ['Mémoire','DDR4 2×16 Go 3600 (neuf)','55-105'],['GPU','RX 6800 XT 16 Go (occasion)','260-360'],
+     ['SSD','NVMe 1 To Gen4 (neuf)','65-125'],['Alim','650 W Gold (neuf, jamais d\'occasion)','65-100'],
+     ['Boîtier','Boîtier d\'occasion','20-50'],['Ventirad','Peerless Assassin 120 SE','30-45']],
+ nt:"La règle : on achète d'occasion ce qui tombe rarement en panne (GPU, boîtier, ventirad) et neuf ce qui peut tout détruire (alimentation) ou s'use (SSD)."}
+];
+
+const THRESH = [
+ ['RX 9070 XT 16 Go','sous 650 €','c\'est à acheter sans réfléchir'],
+ ['RX 9070 16 Go','sous 540 €','excellent'],
+ ['RTX 5070 Ti','sous 800 €','rare, saute dessus'],
+ ['RTX 5070 12 Go','sous 570 €','correct, mais compare avec la 9070'],
+ ['RTX 5060 Ti 16 Go','sous 420 €','bon'],
+ ['RX 9060 XT 16 Go','sous 340 €','la meilleure affaire du milieu de gamme'],
+ ['Arc B580 12 Go','sous 250 €','imbattable en entrée de gamme'],
+ ['Ryzen 7 7800X3D','sous 330 €','affaire'],
+ ['Ryzen 7 9800X3D','sous 440 €','affaire (rare)'],
+ ['Ryzen 5 7500F','sous 130 €','le prix auquel il faut l\'acheter'],
+ ['i5-12400F','sous 95 €','excellent, surtout en pack'],
+ ['DDR5 2×16 Go 6000 CL30','sous 110 €','bon prix — les tarifs mémoire sont volatils'],
+ ['SSD NVMe 2 To Gen4','sous 130 €','bon prix'],
+ ['RX 6800 XT d\'occasion','sous 300 €','le meilleur €/fps du marché']
+];
+
+/* ---------- PAYS ---------- */
+const CTY = [
+{f:'🇩🇪',n:'Allemagne',tva:'19 %',sh:[['Mindfactory','mindfactory.de'],['Alternate','alternate.de'],['Caseking','caseking.de'],['Cyberport','cyberport.de'],['Computeruniverse','computeruniverse.net'],['Amazon.de','amazon.de']],
+ nt:"Le marché le plus gros et le moins cher d'Europe. La plupart des marchands livrent dans toute l'UE pour 10 à 25 €. C'est ici qu'il faut regarder en premier, quel que soit ton pays."},
+{f:'🇫🇷',n:'France',tva:'20 %',sh:[['LDLC','ldlc.com'],['Materiel.net','materiel.net'],['TopAchat','topachat.com'],['GrosBill','grosbill.com'],['Cybertek','cybertek.fr'],['Amazon.fr','amazon.fr']],
+ nt:"Un peu plus cher qu'en Allemagne, mais SAV en français, retours simples et pas de frais de port internationaux. Pour une pièce à plus de 600 €, l'écart de prix ne compense pas toujours la galère d'un SAV à l'étranger."},
+{f:'🇵🇱',n:'Pologne',tva:'23 %',sh:[['x-kom','x-kom.pl'],['Morele.net','morele.net'],['Ceneo','ceneo.pl'],['Komputronik','komputronik.pl']],
+ nt:"Régulièrement les prix les plus bas d'Europe sur les GPU et cartes mères. Vérifie bien que le marchand livre chez toi et à quel prix avant de t'enthousiasmer."},
+{f:'🇪🇸',n:'Espagne',tva:'21 %',sh:[['PcComponentes','pccomponentes.com'],['Coolmod','coolmod.com'],['Neobyte','neobyte.es'],['Amazon.es','amazon.es']],
+ nt:"PcComponentes est très agressif, notamment sur les packs CPU + carte mère et pendant les grosses opérations commerciales. Livre dans une bonne partie de l'Europe."},
+{f:'🇮🇹',n:'Italie',tva:'22 %',sh:[['Drexcomputer','drexcomputer.it'],['Next.it','next.it'],['TopSilicon','topsilicon.com'],['Amazon.it','amazon.it']],
+ nt:"Amazon.it est très souvent moins cher qu'Amazon.fr sur la même référence, avec livraison incluse si tu es abonné Prime. Un réflexe à prendre systématiquement."},
+{f:'🇳🇱',n:'Pays-Bas',tva:'21 %',sh:[['Megekko','megekko.nl'],['Azerty','azerty.nl'],['Alternate.nl','alternate.nl'],['Amazon.nl','amazon.nl'],['Tweakers','tweakers.net']],
+ nt:"Bons prix et livraison rapide vers la Belgique et le nord de la France. Tweakers Pricewatch est le comparateur à utiliser pour tout le Benelux."},
+{f:'🇧🇪',n:'Belgique',tva:'21 %',sh:[['Megekko','megekko.nl'],['Alternate.be','alternate.be'],['Coolblue','coolblue.be'],['Amazon.com.be','amazon.com.be']],
+ nt:"Peu de marchands locaux : en pratique on achète aux Pays-Bas, en Allemagne ou en France. Tweakers reste le meilleur point de départ."},
+{f:'🇦🇹',n:'Autriche',tva:'20 %',sh:[['e-tec','e-tec.at'],['Geizhals.at','geizhals.at'],['Alternate.at','alternate.at'],['Amazon.de','amazon.de']],
+ nt:"Marché très intégré à l'Allemagne. Geizhals est né ici : utilise la version .at pour voir les marchands qui livrent en Autriche."},
+{f:'🇨🇭',n:'Suisse',tva:'8,1 %',sh:[['Digitec','digitec.ch'],['Steg','steg-electronics.ch'],['Brack','brack.ch'],['Toppreise','toppreise.ch']],
+ nt:"TVA faible mais prix bruts élevés, et surtout : hors UE. Acheter dans l'UE depuis la Suisse (ou l'inverse) implique douane et TVA à l'import. Compare en prix livré, pas en prix affiché."},
+{f:'🇨🇿',n:'Tchéquie / Slovaquie',tva:'21 %',sh:[['Alza','alza.cz'],['CZC','czc.cz'],['Heureka','heureka.cz']],
+ nt:"Alza livre dans plusieurs pays et possède une section « Bazar » (retours clients) souvent très intéressante."},
+{f:'🇩🇰',n:'Nordiques',tva:'25 %',sh:[['Proshop','proshop.dk'],['Komplett','komplett.no'],['Inet','inet.se'],['Prisjakt','prisjakt.nu']],
+ nt:"TVA élevée, mais Proshop livre dans toute l'Europe à prix compétitifs et propose régulièrement de l'outlet."},
+{f:'🇬🇧',n:'Royaume-Uni',tva:'20 %',sh:[['Scan','scan.co.uk'],['Overclockers','overclockers.co.uk'],['CCL','cclonline.com'],['Skinflint','skinflint.co.uk']],
+ nt:"⚠️ Hors UE depuis le Brexit. Une commande vers l'UE implique droits de douane et TVA à l'import, plus des frais de dossier du transporteur. En pratique, oublie le UK si tu habites dans l'UE."}
+];
+
+/* ---------- MÉTHODE ---------- */
+const STEPS = [
+{t:"Fige d'abord la pièce, pas le prix",
+ p:["Avant de comparer quoi que ce soit, décide de la <b>référence exacte</b> que tu veux. « Une carte à 500 € » n'est pas une cible ; « RX 9070 XT, n'importe quelle marque, 2 ou 3 ventilateurs » en est une.",
+    "Sers-toi de l'onglet <b>Configs types</b> pour choisir une cible cohérente, puis de la base GPU de TechPowerUp pour vérifier qu'une référence au nom proche n'est pas en réalité une carte bien plus faible."]},
+{t:"Balaye l'Europe en 5 minutes",
+ p:["Dans l'onglet <b>Chasse</b>, tape ta référence et ouvre dans l'ordre : <b>Geizhals</b> (vision allemande/autrichienne, la plus complète), <b>Idealo</b> dans ton pays, <b>Tweakers</b> pour le Benelux, <b>PCPartPicker</b> réglé sur ton pays.",
+    "Note le <b>prix plancher</b> que tu observes, avec le nom du marchand. C'est ta référence de négociation pour tout le reste de la chasse."]},
+{t:"Raisonne en prix livré, jamais en prix affiché",
+ p:["Une carte 25 € moins chère en Pologne avec 30 € de port, c'est une carte plus chère. Ajoute toujours : <b>port + éventuels frais de paiement</b>.",
+    "Inutile d'espérer gagner sur la TVA : les gros marchands européens appliquent la TVA du pays de livraison pour les particuliers. L'écart de prix vient du marché local et de la concurrence, pas de la fiscalité."]},
+{t:"Vérifie que la « promo » en est une",
+ p:["Sur Amazon, ouvre <b>Keepa</b> et regarde la courbe sur 6 à 12 mois. Beaucoup d'offres sont de simples retours au prix habituel après une hausse artificielle.",
+    "Sur Geizhals et Idealo, le graphique d'historique sert exactement au même usage. Si le prix actuel n'est pas sous la moyenne des 3 derniers mois, ce n'est pas une affaire."]},
+{t:"Passe par les circuits de déstockage",
+ p:["C'est là que se font les vraies économies sur du matériel neuf ou quasi neuf :",
+    "<b>Mindstar</b> (Mindfactory) : déstockage à prix cassés, stock renouvelé en permanence — à regarder plusieurs fois par jour en période d'achat.<br><b>Amazon Warehouse</b> : retours clients à -10/-40 % avec la garantie et le retour Amazon. Le meilleur rapport risque/économie.<br><b>Outlet et B-Ware</b> : Alternate, Caseking, Cyberport, Alza Bazar, Proshop.<br><b>Packs CPU + carte mère</b> : chez Mindfactory, PcComponentes ou TopAchat, souvent 20 à 40 € sous la somme des deux pièces."]},
+{t:"Mets des alertes et attends",
+ p:["La patience est le premier levier de prix. Crée une alerte sur <b>Geizhals (Preiswecker)</b>, <b>Idealo</b>, <b>Keepa</b>, et un mot-clé sur <b>mydealz</b> et <b>Dealabs</b>.",
+    "Les bons moments : <b>Black Friday</b> (fin novembre), <b>soldes</b> de janvier et de l'été, <b>Prime Day</b>, et surtout <b>la sortie d'une nouvelle génération</b>, qui fait chuter la précédente. Si tu n'es pas pressé, viser une fenêtre te fait gagner 10 à 20 %."]},
+{t:"Arbitre neuf contre occasion, pièce par pièce",
+ p:["<b>D'occasion sans hésiter</b> : carte graphique (avec vérification), boîtier, ventirad, écran (si tu peux le voir allumé).",
+    "<b>Neuf impérativement</b> : alimentation (une vieille alim qui lâche peut emporter tout le reste) et SSD (ça s'use, et tu ne connais pas son historique d'écriture).",
+    "<b>Ça dépend</b> : CPU (très fiable, risque faible), RAM (fiable, mais teste-la), carte mère (le point le plus risqué de l'occasion : broches tordues, ports morts)."]},
+{t:"Sécurise le paiement et la garantie",
+ p:["Pour l'occasion à distance : <b>PayPal « biens et services »</b> ou le système d'envoi protégé de la plateforme. Jamais de virement, jamais « entre amis », jamais de carte cadeau.",
+    "Pour le neuf à l'étranger : tu bénéficies de la <b>garantie légale de 2 ans dans toute l'UE</b>, mais en pratique un retour transfrontalier coûte du temps et parfois le port. Sur une pièce à plus de 700 €, 20 € d'écart ne valent pas le risque — achète près de chez toi."]}
+];
+
+const ALERTS = [
+{f:'🔔',n:'Geizhals Preiswecker',d:'geizhals.eu',nt:"Crée un compte, ouvre la fiche produit et règle une alerte au prix cible. Tu reçois un e-mail dès qu'un marchand descend en dessous. L'outil le plus précis de cette liste."},
+{f:'🔔',n:'Alerte Idealo',d:'idealo.fr',nt:"Bouton « Alerte prix » sur chaque fiche produit. Moins fin que Geizhals, mais couvre plus de marchands grand public."},
+{f:'📉',n:'Keepa (extension navigateur)',d:'keepa.com',nt:"Installe l'extension : la courbe de prix s'affiche directement sur chaque page Amazon, et tu peux poser une alerte en un clic sur n'importe quel domaine Amazon européen."},
+{f:'💬',n:'Alerte mot-clé mydealz',d:'mydealz.de',nt:"Dans ton profil, ajoute une alerte sur « 9070 XT », « 9800X3D », etc. La communauté allemande repère les erreurs de prix en quelques minutes."},
+{f:'💬',n:'Alerte mot-clé Dealabs',d:'dealabs.com',nt:"Même principe, côté français. Combine les deux : les deux communautés ne remontent pas les mêmes offres."},
+{f:'🔁',n:'Mindstar',d:'mindfactory.de',nt:"Pas d'alerte officielle, mais le stock tourne en permanence. En période d'achat actif, un passage matin et soir suffit à attraper les bonnes pièces."}
+];
+
+const USED_CK = [
+"<b>Demande une photo de la carte en main</b> avec un papier portant ton pseudo et la date. Élimine 90 % des arnaques instantanément.",
+"<b>Exige le numéro de série visible</b> et vérifie la date de fin de garantie sur le site du fabricant (ASUS, MSI, Gigabyte, Sapphire…). Une carte encore sous garantie vaut 40 à 60 € de plus.",
+"<b>Regarde les vis et les pads thermiques</b> : des vis marquées ou de la pâte qui déborde signalent un démontage. Pas éliminatoire, mais à négocier.",
+"<b>Pose la question du minage franchement.</b> Une carte ayant miné n'est pas forcément morte, mais elle justifie 15 à 20 % de remise.",
+"<b>Demande une capture de GPU-Z et un test récent</b> (3DMark, OCCT ou Furmark 10 min) avec les températures. Un refus net est un signal d'alarme.",
+"<b>Compare à la cote réelle</b> : sur eBay, filtre « Vendu / Terminé » pour voir à quel prix la carte part vraiment, pas à quel prix on la rêve.",
+"<b>Paie en PayPal biens et services</b> (ou envoi protégé de la plateforme). Les 3 % de frais sont une assurance, pas une perte.",
+"<b>En main propre, teste avant de payer</b> : 10 minutes de jeu ou de benchmark, écran branché, suivi des températures. C'est le gros avantage de Leboncoin sur un envoi.",
+"<b>Pour un SSD d'occasion : refuse,</b> ou exige une capture SMART avec les To écrits et le pourcentage d'usure restant. Dans le doute, achète neuf.",
+"<b>Pour une alimentation d'occasion : refuse.</b> C'est la seule pièce qui peut détruire tout le reste en tombant en panne."
+];
+
+const TRAPS = [
+{t:"Les 8 Go de VRAM",nt:"En 2026, plusieurs jeux saturent 8 Go dès le 1440p, parfois même en 1080p avec textures élevées. À prix voisin, une carte 16 Go un peu moins puissante vieillira beaucoup mieux. C'est le piège n°1 du moment."},
+{t:"L'alimentation inconnue",nt:"Une alim sans marque vendue 35 € pour 750 W ne délivre pas 750 W, et peut emporter carte mère et GPU en claquant. Reste sur Seasonic, be quiet!, Corsair (gammes RM/SF), MSI MAG, Montech Titan, FSP Hydro — et vise 80+ Gold ATX 3.1."},
+{t:"La carte mère au rabais",nt:"Économiser 40 € sur la carte mère pour se retrouver sans dissipateur M.2, avec un étage d'alimentation faible et un BIOS qui ne gère pas ton CPU : mauvais calcul. La carte mère est le seul composant qu'on ne change pas sans tout démonter."},
+{t:"Le port et les frais cachés",nt:"Compare toujours le prix final, panier validé, avec l'adresse de livraison renseignée. Certains marchands affichent un prix attractif puis 29 € de port, ou facturent des frais pour un paiement par carte."},
+{t:"La promo qui n'en est pas",nt:"« -40 % » sur un prix barré fictif est la technique la plus courante du commerce en ligne. La courbe Keepa ou l'historique Geizhals tranchent en trois secondes. Aucun achat sans ce réflexe."},
+{t:"Le kit mémoire mal réglé",nt:"Une DDR5 6000 CL30 tourne à 4800 tant que tu n'as pas activé le profil EXPO/XMP dans le BIOS, soit 5 à 15 % de performances perdues. Pense aussi à acheter un kit de 2 barrettes, jamais 4."},
+{t:"Le « pack gamer » tout fait",nt:"Les configs assemblées vendues en grande surface cachent presque toujours une alimentation générique, une carte mère bas de gamme et un GPU d'une génération en retard. À budget égal, l'assemblage soi-même rapporte 25 à 40 % de performances en plus."},
+{t:"Le Royaume-Uni depuis l'UE",nt:"Les prix britanniques paraissent parfois très bas, mais depuis le Brexit tu ajoutes la TVA à l'import, les droits de douane éventuels et les frais de dossier du transporteur. L'économie disparaît, et le SAV devient très compliqué."}
+];
+
+/* =====================================================================
+   LOGIQUE
+   ===================================================================== */
+const $  = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const enc = s => encodeURIComponent(String(s).trim()).replace(/%20/g,'+');
+const KEY = 'pchunter.v1';
+
+const SLOTS = CATS.map(c=>c.id);
+const blank = () => Object.fromEntries(SLOTS.map(k=>[k,{n:'',p:'',s:''}]));
+
+let state = {q:'', cat:'gpu', cc:'fr', view:'hunt', top:false, build:blank()};
+
+/* ---------- persistance ---------- */
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+}
+function load(){
+  let d={};
+  try{ d = JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){}
+  return d;
+}
+function merge(d){
+  if(!d || typeof d!=='object') return;
+  for(const k of ['q','cat','cc','view']) if(typeof d[k]==='string') state[k]=d[k];
+  if(typeof d.top==='boolean') state.top=d.top;
+  if(d.build && typeof d.build==='object'){
+    for(const k of SLOTS) if(d.build[k] && typeof d.build[k]==='object'){
+      state.build[k] = {n:d.build[k].n||'', p:d.build[k].p||'', s:d.build[k].s||''};
+    }
+  }
+}
+
+/* ---------- toast ---------- */
+let tt;
+function toast(msg){
+  const t=$('#toast'); t.textContent=msg; t.classList.add('on');
+  clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('on'),2200);
+}
+async function copyTxt(txt,msg){
+  try{ await navigator.clipboard.writeText(txt); toast(msg||'Copié ✓'); }
+  catch(e){ toast('Copie refusée par le navigateur'); }
+}
+
+/* ---------- navigation ---------- */
+const VALID = new Set(['hunt','build','presets','pays','methode']);
+function show(v,push){
+  if(!VALID.has(v)) v='hunt';
+  state.view=v;
+  $$('#nav button').forEach(b=>b.setAttribute('aria-selected', b.dataset.v===v));
+  $$('.view').forEach(s=>s.classList.toggle('on', s.id==='v-'+v));
+  if(push && location.hash.slice(1)!==v) location.hash=v;
+  save();
+}
+$('#nav').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-v]');
+  if(b){ show(b.dataset.v,true); window.scrollTo({top:0,behavior:'smooth'}); }
+});
+addEventListener('hashchange',()=>{ const h=location.hash.slice(1); if(VALID.has(h)) show(h,false); });
+
+/* ---------- chips catégories ---------- */
+function renderChips(){
+  $('#catChips').innerHTML = CATS.map(c=>
+    '<button class="chip" data-cat="'+c.id+'" aria-pressed="'+(state.cat===c.id)+'"><span class="e">'+c.e+'</span>'+esc(c.n)+'</button>'
+  ).join('');
+}
+$('#catChips').addEventListener('click',e=>{
+  const b=e.target.closest('[data-cat]'); if(!b) return;
+  state.cat = state.cat===b.dataset.cat ? '' : b.dataset.cat;
+  renderChips(); renderCatalog(); save();
+});
+
+/* ---------- catalogue ---------- */
+function renderCatalog(){
+  const list = state.cat ? PARTS.filter(p=>p.c===state.cat) : PARTS;
+  $('#catCount').textContent = list.length + ' pièces';
+  $('#catalog').innerHTML = list.map(p=>{
+    const idx = PARTS.indexOf(p);
+    const meta=[];
+    if(p.sk) meta.push(p.sk);
+    if(p.w)  meta.push(p.w+' W');
+    meta.push(CATS.find(c=>c.id===p.c).n);
+    return '<button class="part" data-part="'+idx+'">'
+      + (p.b?'<span class="badge'+(p.b2?' b2':'')+'">'+esc(p.b)+'</span>':'')
+      + '<div class="nm">'+esc(p.n)+'</div>'
+      + '<div class="meta">'+meta.map(m=>'<span>'+esc(m)+'</span>').join('<span style="opacity:.4">·</span>')+'</div>'
+      + '<div class="pr">'+p.p[0]+' – '+p.p[1]+' € <small>repère</small></div>'
+      + (p.nt?'<div class="nt">'+p.nt+'</div>':'')
+      + '</button>';
+  }).join('');
+}
+$('#catalog').addEventListener('click',e=>{
+  const b=e.target.closest('[data-part]'); if(!b) return;
+  const p = PARTS[+b.dataset.part];
+  $('#q').value = p.q; state.q = p.q; state.cat = p.c;
+  renderChips(); renderCatalog(); runSearch();
+});
+
+/* ---------- recherche ---------- */
+const GROUPS = [
+  {id:'cmp', t:'🛰️ Comparateurs européens', d:"Ils agrègent des centaines de marchands : c'est 80 % du travail. Commence impérativement ici."},
+  {id:'shop',t:'🏬 Boutiques à bas prix',    d:"Les marchands eux-mêmes, pour vérifier un stock, une promo locale ou un pack CPU + carte mère."},
+  {id:'used',t:'♻️ Occasion & reconditionné',d:"30 à 50 % d'économie. Lis la checklist de l'onglet Méthode avant de payer quoi que ce soit."},
+  {id:'deal',t:'🔥 Deals, alertes & vérification', d:"Pour te faire prévenir au lieu de chercher, et pour vérifier qu'une promo en est vraiment une."}
+];
+const gsearch = (dom,q) => 'https://www.google.com/search?q='+encodeURIComponent('site:'+dom+' '+q).replace(/%20/g,'+');
+
+function srcLinks(s,qRaw){
+  const q = enc(qRaw);
+  const native = s.u ? s.u(q) : null;
+  return { primary: native || gsearch(s.d,qRaw), g: gsearch(s.d,qRaw), home:'https://'+s.d, native:!!native };
+}
+
+function runSearch(){
+  const qRaw = $('#q').value.trim();
+  if(!qRaw){ toast("Tape d'abord un composant"); $('#q').focus(); return; }
+  state.q = qRaw; save();
+  $('#rq').textContent = '« '+qRaw+' »';
+  $('#resultsWrap').style.display='';
+
+  let shown = 0;
+  const html = GROUPS.map(gr=>{
+    let items = SRC.filter(s=>s.g===gr.id);
+    if(state.top) items = items.filter(s=>s.s===3);
+    if(!items.length) return '';
+    items = items.slice().sort((a,b)=>b.s-a.s);
+    shown += items.length;
+    return '<div class="sect">'
+      + '<h2 style="font-size:15.5px">'+gr.t+' <span class="cnt">'+items.length+'</span></h2>'
+      + '<div class="sub" style="margin-bottom:11px">'+gr.d+'</div>'
+      + '<div class="grid g3">' + items.map(s=>{
+          const L = srcLinks(s,qRaw);
+          return '<div class="src">'
+            + '<div class="fl">'+s.f+'</div>'
+            + '<div class="bd">'
+            +   '<div class="t">'+esc(s.n)+' <span class="star">'+'★'.repeat(s.s)+'</span></div>'
+            +   '<div class="d">'+esc(s.d)+'</div>'
+            +   (s.nt?'<div class="n">'+s.nt+'</div>':'')
+            +   '<div class="ax">'
+            +     '<a class="btn sm pri" href="'+L.primary+'" target="_blank" rel="noopener noreferrer">Chercher ↗</a>'
+            +     (L.native
+                   ? '<a class="btn sm gh" href="'+L.g+'" target="_blank" rel="noopener noreferrer" title="Filet de sécurité : recherche Google restreinte à ce site">G</a>'
+                   : '<a class="btn sm gh" href="'+L.home+'" target="_blank" rel="noopener noreferrer">Site</a>')
+            +   '</div>'
+            + '</div></div>';
+        }).join('')
+      + '</div></div>';
+  }).join('');
+
+  $('#results').innerHTML = html;
+  $('#srcCount').textContent = shown + ' sources';
+  $('#resultsWrap').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+$('#go').addEventListener('click',runSearch);
+$('#q').addEventListener('keydown',e=>{ if(e.key==='Enter') runSearch(); });
+$('#q').addEventListener('input',e=>{ state.q=e.target.value; });
+$('#cc').addEventListener('change',e=>{ state.cc=e.target.value; save(); });
+
+function syncFilt(){
+  $('#filtAll').setAttribute('aria-pressed', String(!state.top));
+  $('#filtTop').setAttribute('aria-pressed', String(state.top));
+  $('#filtAll').classList.toggle('pri', !state.top);
+  $('#filtTop').classList.toggle('pri', state.top);
+  save();
+}
+$('#filtAll').addEventListener('click',()=>{ state.top=false; syncFilt(); if(state.q) runSearch(); });
+$('#filtTop').addEventListener('click',()=>{ state.top=true;  syncFilt(); if(state.q) runSearch(); });
+
+$('#copyLinks').addEventListener('click',()=>{
+  const qRaw = state.q || $('#q').value.trim();
+  if(!qRaw) return toast("Lance d'abord une recherche");
+  const out = ['Chasse de prix : '+qRaw];
+  GROUPS.forEach(gr=>{
+    const items = SRC.filter(s=>s.g===gr.id && (!state.top || s.s===3)).slice().sort((a,b)=>b.s-a.s);
+    if(!items.length) return;
+    out.push('', gr.t);
+    items.forEach(s=>out.push('★'.repeat(s.s)+' '+s.n+' — '+srcLinks(s,qRaw).primary));
+  });
+  copyTxt(out.join('\n'), 'Liens copiés ✓');
+});
+
+$('#addToBuild').addEventListener('click',()=>{
+  const qRaw = state.q || $('#q').value.trim();
+  if(!qRaw) return toast('Rien à ajouter');
+  const hit = PARTS.find(p=>p.q.toLowerCase()===qRaw.toLowerCase());
+  const cat = state.cat || (hit && hit.c) || 'gpu';
+  state.build[cat].n = qRaw; save(); renderBuild();
+  toast('Ajouté dans « '+CATS.find(c=>c.id===cat).n+' » ✓');
+});
+
+/* ---------- utilitaires config ---------- */
+const num = v => { const n = parseFloat(String(v==null?'':v).replace(',','.').replace(/[^\d.]/g,'')); return isFinite(n)?n:0; };
+const eur = n => (Math.round(n*100)/100).toLocaleString('fr-FR',{maximumFractionDigits:0})+' €';
+
+/* retrouve la pièce du catalogue qui correspond au texte saisi */
+const norm = s => String(s||'').toLowerCase().replace(/80\+/g,'').replace(/[^a-z0-9]/g,'');
+function refOf(cat, txt){
+  const t = norm(txt);
+  if(t.length < 3) return null;
+  const pool = PARTS.filter(p=>p.c===cat);
+  let best=null, bestLen=0;
+  for(const p of pool){
+    for(const cand of [p.q, p.n]){
+      const c = norm(cand);
+      if(c.length < 3) continue;
+      if(t.includes(c) || c.includes(t)){
+        const len = Math.min(c.length, t.length);
+        if(len > bestLen){ best=p; bestLen=len; }
+      }
+    }
+  }
+  return best;
+}
+const ddrOf = s => { const t=String(s||'').toUpperCase(); if(/DDR5/.test(t)) return 'DDR5'; if(/DDR4/.test(t)) return 'DDR4'; return null; };
+const wattOf = s => { const m = String(s||'').match(/(\d{3,4})\s*W/i); return m ? +m[1] : 0; };
+
+/* ---------- rendu de la config ---------- */
+function renderBuild(){
+  const rows = CATS.map(c=>{
+    const b = state.build[c.id];
+    const r = refOf(c.id, b.n);
+    const price = num(b.p);
+    let judge = '<span style="color:var(--mut2)">—</span>';
+    if(r && price>0){
+      if(price <= r.p[0])      judge = '<span style="color:var(--good);font-weight:700">bonne affaire</span>';
+      else if(price <= r.p[1]) judge = '<span style="color:var(--acc)">dans la norme</span>';
+      else                     judge = '<span style="color:var(--bad)">trop cher</span>';
+    } else if(r){
+      judge = '<span class="mono" style="color:var(--mut2);font-size:11.5px">'+r.p[0]+'-'+r.p[1]+'</span>';
+    }
+    return '<tr>'
+      + '<td class="cat">'+c.e+' '+esc(c.n)+'</td>'
+      + '<td><input data-k="'+c.id+'" data-f="n" value="'+esc(b.n)+'" placeholder="'+esc((PARTS.find(p=>p.c===c.id)||{}).q||'')+'" autocomplete="off"></td>'
+      + '<td><input class="pin mono" data-k="'+c.id+'" data-f="p" value="'+esc(b.p)+'" inputmode="decimal" placeholder="0"></td>'
+      + '<td><input class="shin" data-k="'+c.id+'" data-f="s" value="'+esc(b.s)+'" placeholder="Mindfactory…" autocomplete="off"></td>'
+      + '<td style="font-size:11.5px">'+judge+'</td>'
+      + '<td><button class="btn sm gh" data-hunt="'+c.id+'" title="Chercher cette pièce en Europe">🎯</button></td>'
+      + '</tr>';
+  }).join('');
+  $('#buildBody').innerHTML = rows;
+
+  /* ----- KPI ----- */
+  let total=0, cnt=0, rmin=0, rmax=0, refCnt=0;
+  const shops = new Set();
+  for(const c of CATS){
+    const b = state.build[c.id], p = num(b.p);
+    if(p>0){ total+=p; cnt++; }
+    if(b.s.trim()) shops.add(b.s.trim().toLowerCase());
+    const r = refOf(c.id, b.n);
+    if(r){ rmin+=r.p[0]; rmax+=r.p[1]; refCnt++; }
+  }
+  $('#kTotal').textContent = total>0 ? eur(total) : '0 €';
+  $('#kCount').textContent = cnt + (cnt>1?' pièces notées':' pièce notée');
+  $('#navCount').textContent = cnt ? '('+cnt+')' : '';
+
+  if(refCnt){
+    $('#kRef').textContent = rmin+'–'+rmax;
+    $('#kRef').style.fontSize = '17px';
+    if(total>0){
+      const d = total - (rmin+rmax)/2;
+      const pct = Math.round(d / ((rmin+rmax)/2) * 100);
+      $('#kDelta').innerHTML = d<=0
+        ? '<span style="color:var(--good)">'+pct+' % sous le repère 👍</span>'
+        : '<span style="color:var(--warn)">+'+pct+' % au-dessus du repère</span>';
+    } else $('#kDelta').textContent = 'sur '+refCnt+' pièce'+(refCnt>1?'s':'')+' reconnue'+(refCnt>1?'s':'');
+  } else { $('#kRef').textContent='—'; $('#kDelta').textContent='remplis les noms des pièces'; }
+
+  /* ----- alimentation ----- */
+  const cpuR = refOf('cpu', state.build.cpu.n);
+  const gpuR = refOf('gpu', state.build.gpu.n);
+  const draw = (cpuR?cpuR.w:65) + (gpuR?gpuR.w:0) + 80;
+  if(gpuR || cpuR){
+    const reco = Math.ceil(draw*1.5/50)*50;
+    $('#kPsu').textContent = reco+' W';
+    $('#kPsuS').textContent = '≈ '+draw+' W en charge réelle';
+  } else { $('#kPsu').textContent='—'; $('#kPsuS').textContent='indique CPU et GPU'; }
+
+  $('#kShops').textContent = shops.size ? shops.size+(shops.size>1?' boutiques':' boutique') : '—';
+  $('#kShopsS').textContent = shops.size>2 ? 'attention aux frais de port cumulés' : 'colis = frais de port';
+
+  renderCompat(cpuR,gpuR,draw);
+  exportRows();
+  save();
+}
+
+function renderCompat(cpuR,gpuR,draw){
+  const out=[];
+  const mbR  = refOf('mb',  state.build.mb.n);
+  const ramT = ddrOf(state.build.ram.n);
+  const psuW = wattOf(state.build.psu.n) || (refOf('psu',state.build.psu.n)? wattOf(refOf('psu',state.build.psu.n).n) : 0);
+
+  if(cpuR && mbR && cpuR.sk && mbR.sk && cpuR.sk!==mbR.sk)
+    out.push(['e','⛔',"<b>Socket incompatible :</b> le "+esc(cpuR.n)+" est en "+cpuR.sk+", ta carte mère est en "+mbR.sk+". Ces deux pièces ne vont pas ensemble."]);
+
+  const mbDdr = mbR ? (ddrOf(mbR.n) || (mbR.sk==='AM5' ? 'DDR5' : mbR.sk==='AM4' ? 'DDR4' : mbR.sk==='LGA1851' ? 'DDR5' : null)) : null;
+  if(ramT && mbDdr && ramT!==mbDdr)
+    out.push(['e','⛔',"<b>Mémoire incompatible :</b> ta carte mère attend de la "+mbDdr+" et tu as noté de la "+ramT+". Une carte mère n'accepte qu'un seul des deux."]);
+  if(cpuR && cpuR.sk==='AM5' && ramT==='DDR4')
+    out.push(['e','⛔',"<b>AM5 = DDR5 obligatoire.</b> Aucune carte mère AM5 n'accepte de la DDR4."]);
+
+  if(psuW && draw && psuW < draw*1.25)
+    out.push(['w','⚠️',"<b>Alimentation un peu juste :</b> "+psuW+" W pour environ "+draw+" W de charge réelle. Vise au moins "+(Math.ceil(draw*1.5/50)*50)+" W pour les pics de consommation du GPU."]);
+
+  if(cpuR && cpuR.w>=150 && !state.build.cool.n.trim())
+    out.push(['w','🌡️',"<b>Pense au ventirad :</b> le "+esc(cpuR.n)+" dissipe beaucoup, le ventirad fourni (quand il y en a un) ne suffira pas. Un Peerless Assassin à 35 € règle le problème."]);
+
+  if(gpuR && /8 Go/.test(gpuR.n))
+    out.push(['w','📉',"<b>8 Go de VRAM :</b> c'est la limite en 2026. À prix voisin, une carte 16 Go vieillira nettement mieux."]);
+
+  if(gpuR && cpuR && gpuR.p[0] < cpuR.p[0])
+    out.push(['i2','💡',"<b>Budget mal réparti :</b> tu dépenses plus dans le processeur que dans la carte graphique. Pour du jeu, l'inverse donne presque toujours plus de fps."]);
+
+  const noted = CATS.filter(c=>num(state.build[c.id].p)>0).length;
+  if(noted>=5 && !out.length)
+    out.push(['g','✓',"<b>Aucune incompatibilité détectée</b> sur les pièces reconnues. Vérifie quand même la longueur du GPU et la hauteur du ventirad par rapport à ton boîtier — c'est la seule chose que je ne peux pas contrôler ici."]);
+
+  $('#compat').innerHTML = out.map(a=>'<div class="alert '+a[0]+'"><span class="i">'+a[1]+'</span><div>'+a[2]+'</div></div>').join('');
+}
+
+$('#buildBody').addEventListener('input',e=>{
+  const i=e.target.closest('input[data-k]'); if(!i) return;
+  state.build[i.dataset.k][i.dataset.f] = i.value;
+  save();
+  clearTimeout(window.__rb); window.__rb = setTimeout(()=>{
+    const a=document.activeElement, k=a&&a.dataset?a.dataset.k:null, f=a&&a.dataset?a.dataset.f:null, pos=a?a.selectionStart:null;
+    renderBuild();
+    if(k&&f){ const n=$('#buildBody input[data-k="'+k+'"][data-f="'+f+'"]'); if(n){ n.focus(); try{n.setSelectionRange(pos,pos);}catch(x){} } }
+  },550);
+});
+$('#buildBody').addEventListener('click',e=>{
+  const b=e.target.closest('[data-hunt]'); if(!b) return;
+  const k=b.dataset.hunt, v=state.build[k].n.trim();
+  if(!v) return toast("Écris d'abord le nom de la pièce");
+  $('#q').value=v; state.q=v; state.cat=k;
+  renderChips(); renderCatalog(); show('hunt',true); runSearch();
+});
+$('#clearBuild').addEventListener('click',()=>{ state.build=blank(); renderBuild(); toast('Config effacée'); });
+$('#copyBuild').addEventListener('click',()=>{
+  const L=['Ma config PC — PC Hunter EU',''];
+  let total=0;
+  for(const c of CATS){
+    const b=state.build[c.id]; if(!b.n.trim() && !num(b.p)) continue;
+    const p=num(b.p); total+=p;
+    L.push(c.n.padEnd(14,' ')+' : '+(b.n||'?')+(p?'  —  '+eur(p):'')+(b.s?'  ('+b.s+')':''));
+  }
+  L.push('', 'TOTAL : '+eur(total));
+  const cpuR=refOf('cpu',state.build.cpu.n), gpuR=refOf('gpu',state.build.gpu.n);
+  if(cpuR||gpuR) L.push('Alim conseillée : '+Math.ceil(((cpuR?cpuR.w:65)+(gpuR?gpuR.w:0)+80)*1.5/50)*50+' W');
+  copyTxt(L.join('\n'),'Config copiée ✓');
+});
+function exportRows(){
+  const rows = CATS.map(c=>{
+    const b=state.build[c.id], r=refOf(c.id,b.n);
+    return {'Poste':c.n,'Pièce':b.n||'—','Prix trouvé':num(b.p)?eur(num(b.p)):'—','Boutique':b.s||'—',
+            'Repère €':r?(r.p[0]+'–'+r.p[1]):'—'};
+  });
+  window.__exportRows = rows;
+}
+addEventListener('claude:export', e=>{ try{ e.detail.setRows('#buildTable', window.__exportRows||[]); }catch(x){} });
+
+/* ---------- configs types ---------- */
+function renderPresets(){
+  $('#presets').innerHTML = PRESETS.map((p,i)=>
+    '<div class="preset">'
+    + '<div class="hd"><div class="pn">'+esc(p.n)+'</div><div class="pp">'+esc(p.pr)+'</div><div class="pd">'+esc(p.d)+'</div></div>'
+    + '<ul>'+p.it.map(it=>'<li><span class="l">'+esc(it[0])+'</span><span class="m">'+esc(it[1])+'</span><span class="p">'+esc(it[2])+' €</span></li>').join('')+'</ul>'
+    + (p.nt?'<div style="padding:0 16px 12px;font-size:12.5px;color:var(--mut);line-height:1.55">💡 '+p.nt+'</div>':'')
+    + '<div class="ft"><button class="btn sm pri" data-load="'+i+'">Charger dans ma config</button>'
+    +   '<button class="btn sm gh" data-copyp="'+i+'">📋 Copier</button></div>'
+    + '</div>'
+  ).join('');
+
+  $('#thresholds').innerHTML = '<table class="tbl"><tbody>'+THRESH.map(t=>
+    '<tr><td style="font-weight:650">'+esc(t[0])+'</td>'
+    + '<td class="mono" style="color:var(--acc2);font-weight:700;white-space:nowrap">'+esc(t[1])+'</td>'
+    + '<td style="color:var(--mut);font-size:12.5px">'+esc(t[2])+'</td></tr>'
+  ).join('')+'</tbody></table>';
+}
+$('#presets').addEventListener('click',e=>{
+  const l=e.target.closest('[data-load]'), c=e.target.closest('[data-copyp]');
+  if(l){
+    const p=PRESETS[+l.dataset.load];
+    const map={'CPU':'cpu','Carte mère':'mb','Mémoire':'ram','GPU':'gpu','SSD':'ssd','Alim':'psu','Boîtier':'case','Ventirad':'cool'};
+    state.build=blank();
+    p.it.forEach(it=>{ const k=map[it[0]]; if(k) state.build[k].n = it[1].replace(/\s*\((neuf|occasion)[^)]*\)/gi,'').trim(); });
+    renderBuild(); show('build',true); window.scrollTo({top:0});
+    toast('« '+p.n+' » chargée — à toi de chasser les prix');
+  }
+  if(c){
+    const p=PRESETS[+c.dataset.copyp];
+    copyTxt([p.n+' — '+p.pr,p.d,''].concat(p.it.map(it=>'• '+it[0]+' : '+it[1]+'  ('+it[2]+' €)')).join('\n'),'Config copiée ✓');
+  }
+});
+
+/* ---------- pays ---------- */
+function renderCountries(){
+  $('#ctyAlerts').innerHTML =
+    '<div class="alert i2"><span class="i">💶</span><div><b>N\'espère pas gagner sur la TVA.</b> Pour un particulier, les gros marchands européens appliquent la TVA du pays de livraison. L\'écart de prix entre pays vient de la concurrence locale et du volume, pas de la fiscalité — donc compare toujours des prix TTC livrés chez toi.</div></div>'
+  + '<div class="alert w"><span class="i">🛡️</span><div><b>Garantie :</b> 2 ans minimum dans toute l\'Union européenne, où que tu achètes. Mais en pratique, un retour chez un marchand étranger coûte du temps et parfois le port. Sur une pièce à plus de 700 €, 20 € d\'écart ne valent pas ce risque.</div></div>';
+
+  $('#countries').innerHTML = CTY.map(c=>
+    '<div class="cty">'
+    + '<div class="h"><span class="f">'+c.f+'</span><span class="nm">'+esc(c.n)+'</span><span class="tv">TVA '+esc(c.tva)+'</span></div>'
+    + '<div class="shops">'+c.sh.map(s=>'<a href="https://'+s[1]+'" target="_blank" rel="noopener noreferrer">'+esc(s[0])+'</a>').join('')+'</div>'
+    + '<div class="nt">'+c.nt+'</div>'
+    + '</div>'
+  ).join('');
+}
+
+/* ---------- méthode ---------- */
+function renderMethod(){
+  $('#steps').innerHTML = STEPS.map((s,i)=>
+    '<div class="step"><div class="num">'+(i+1)+'</div><div class="sb"><h3>'+esc(s.t)+'</h3>'+s.p.map(p=>'<p>'+p+'</p>').join('')+'</div></div>'
+  ).join('');
+
+  $('#alerts').innerHTML = ALERTS.map(a=>
+    '<div class="src"><div class="fl">'+a.f+'</div><div class="bd">'
+    + '<div class="t">'+esc(a.n)+'</div><div class="d">'+esc(a.d)+'</div>'
+    + '<div class="n">'+a.nt+'</div>'
+    + '<div class="ax"><a class="btn sm" href="https://'+a.d+'" target="_blank" rel="noopener noreferrer">Ouvrir ↗</a></div>'
+    + '</div></div>'
+  ).join('');
+
+  $('#usedCk').innerHTML = USED_CK.map(t=>'<li>'+t+'</li>').join('');
+
+  $('#traps').innerHTML = TRAPS.map(t=>
+    '<div class="card" style="padding:14px"><div style="font-weight:700;font-size:14px;margin-bottom:6px;color:var(--warn)">⚠️ '+esc(t.t)+'</div>'
+    + '<div style="font-size:13px;color:var(--mut);line-height:1.6">'+t.nt+'</div></div>'
+  ).join('');
+}
+
+/* ---------- démarrage ---------- */
+function start(hot){
+  merge(load());
+  merge(hot);
+  $('#q').value  = state.q || '';
+  $('#cc').value = state.cc || 'fr';
+  renderChips(); renderCatalog(); renderBuild(); renderPresets(); renderCountries(); renderMethod(); syncFilt();
+  const h = location.hash.slice(1);
+  show(VALID.has(h) ? h : state.view, false);
+  if(state.q) runSearch();
+  try{ window.claude && window.claude.hot && window.claude.hot.snapshot(()=>state); }catch(e){}
+}
+if(window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(start);
+else start((window.claude && window.claude.hot && window.claude.hot.data) || {});
+</script>
+</body>
+</html>
